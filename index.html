@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a46">
+  <meta name="description" content="Четыре математические игры для 2 класса. Тренируй вычитание, умножение, логику и измерение длин в сказочных мирах.">
+  <title>Математика в четырёх мирах · Атлас игр</title>
+  <link rel="stylesheet" href="assets/atlas.css">
+  <script defer src="assets/worlds.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap bar">
+    <a class="brand" href="./index.html"><span class="compass" aria-hidden="true">✦</span> Атлас игр</a>
+    <a class="nav" href="#games">Все игры</a>
+  </div></header>
+  <main>
+    <section class="night"><div class="wrap cover">
+      <div class="intro">
+        <p class="grade"><i aria-hidden="true"></i> 2 класс</p>
+        <h1>Математика<br><em>в четырёх мирах</em></h1>
+        <p class="lead">От сада кристаллов до далёких планет. Выбери мир и отправляйся решать задачи.</p>
+      </div>
+      <canvas class="map" width="384" height="224" aria-hidden="true"></canvas>
+    </div></section>
+    <section class="wrap catalog" id="games" aria-labelledby="games-title">
+      <h2 id="games-title">Выбери свой мир</h2>
+      <div class="grid">
+        <a class="card mint" href="games/crystals.html">
+          <div class="stamp"><canvas width="128" height="96" data-world="crystals" aria-hidden="true"></canvas></div>
+          <div class="copy"><h3>Искорка и сад кристаллов</h3><p>Разменяй десяток на единицы, чтобы вычесть числа в столбик. Проверь ответ сложением.</p><span class="play">Играть</span></div>
+        </a>
+        <a class="card peach" href="games/space.html">
+          <div class="stamp"><canvas width="128" height="96" data-world="space" aria-hidden="true"></canvas></div>
+          <div class="copy"><h3>Космическая экспедиция</h3><p>Повтори таблицу умножения, найди площадь солнечной батареи и реши задачи в несколько действий.</p><span class="play">Играть</span></div>
+        </a>
+        <a class="card sage" href="games/kingdom.html">
+          <div class="stamp"><canvas width="128" height="96" data-world="kingdom" aria-hidden="true"></canvas></div>
+          <div class="copy"><h3>Терновое королевство</h3><p>Помоги дракончику пройти лабиринт с таблицей умножения. Расставляй скобки и разгадывай логические загадки.</p><span class="play">Играть</span></div>
+        </a>
+        <a class="card lilac" href="games/tea.html">
+          <div class="stamp"><canvas width="128" height="96" data-world="tea" aria-hidden="true"></canvas></div>
+          <div class="copy"><h3>Лунное чаепитие</h3><p>Помоги фее разобраться с мерками. Переводи метры в дециметры и сантиметры, сравнивай длины и находи периметр.</p><span class="play">Играть</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
