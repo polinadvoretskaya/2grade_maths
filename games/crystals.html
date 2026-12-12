@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Искорка и сад кристаллов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f2fa;color:#34213d;font:18px/1.45 Nunito,system-ui,sans-serif}main{max-width:820px;margin:auto;padding:24px 18px 48px}header{display:flex;align-items:center;gap:16px;margin-bottom:18px}.dragon{width:80px;flex:none}.dragon svg{display:block;width:100%}h1,h2{font-family:Georgia,serif;line-height:1.12;margin:.2em 0 .45em}h1{font-size:clamp(28px,5vw,42px)}h2{font-size:clamp(24px,4vw,34px)}p{margin:.45em 0}.meta{font-size:.88rem;color:#72597a;font-weight:650}.card{background:#fffdfb;border:1px solid #e2cedf;border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 5px 0 #e8d9e9}button{font:inherit;font-weight:650;color:#472755;background:#fff;border:2px solid #dfcbe4;border-radius:13px;min-height:46px;padding:9px 15px;cursor:pointer}button:hover{border-color:#9755a8}button:focus-visible,summary:focus-visible{outline:3px solid #b64c08;outline-offset:3px}.primary{background:#70399b;border-color:#70399b;color:white}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.path{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px}.path li{display:flex;align-items:center;gap:15px;padding:13px 16px;background:#f6edf8;border-radius:14px}.path span{font-size:24px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.work{display:flex;align-items:center;justify-content:space-evenly;gap:18px;flex-wrap:wrap;background:#f7f0f6;border-radius:18px;padding:16px 10px;margin:18px 0}.visual{max-width:340px;flex:1 1 205px}.visual p{font-size:15px}.items{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}.bundle{display:inline-grid;place-items:center;width:36px;height:35px;border-radius:8px 8px 15px 15px;background:#78448a;color:#fff;border-top:4px solid #d4a85f;font:bold 15px system-ui}.gem{display:inline-block;background:#a769c2;width:15px;height:18px;clip-path:polygon(25% 0,75% 0,100% 35%,50% 100%,0 35%)}table{border-collapse:separate;border-spacing:3px 0;text-align:center;font:700 30px/1.22 ui-monospace,monospace}th{font:600 13px system-ui;color:#665066;padding:4px}td{min-width:39px;height:41px}.active{background:#ffe0aa}.old{color:#816e83;text-decoration:line-through}.note td{height:22px;font-size:19px;color:#74338d}.answer td{border-top:2px solid #49334e}.answer td:first-child{min-width:18px}#question{font-size:20px;font-weight:680}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,58px));gap:6px;margin-top:12px}.keys button{padding:6px}.msg{color:#663e16;background:#fff1cf;border-radius:10px;padding:9px 12px;margin-top:12px}.success{background:#eaf4e9;color:#2f5d38}details{margin-top:16px}summary{cursor:pointer;color:#623678;font-weight:650}small{display:block;font-size:15px;font-weight:400}.rule{font-size:17px}.award{font-size:40px}[hidden]{display:none!important}@media(max-width:480px){main{padding:14px 10px}.dragon{width:58px}.work{gap:10px}.visual{flex-basis:100%;max-width:none}.items{margin:4px 0}.toolbar button{font-size:15px}}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:18px 0}.shelf button{text-align:left;background:#fbf5fc}.extra{margin-top:18px;border-top:1px solid #e2cedf;padding-top:14px}.line{margin:16px 0}.line label{display:block;font-weight:650;margin-bottom:6px}.line input{font:inherit;border:2px solid #cbb4d0;border-radius:10px;padding:8px;width:min(100%,290px)}.correct{color:#245e38}.shapeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:450px;margin:16px 0}.shapeGrid svg{width:100%;height:auto}.scheme{font-size:21px;line-height:1.8}.digitsGrid{border-collapse:collapse;margin:12px 0}.digitsGrid td,.digitsGrid th{border:1px solid #cebfd3}.dots{max-width:250px;line-height:1.35;font-size:22px}.cipher{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:14px 0}.cipher span{text-align:center;background:#f6edf8;padding:9px 4px;border-radius:9px}.figureKey{font-size:15px}.topics{display:grid;gap:10px;margin:16px 0}.topic{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;text-align:left;background:#f8f0fa;padding:14px;width:100%}.topic small{margin-top:3px;color:#705573}.topic .status{font-size:14px;color:#6b387d;white-space:nowrap}.sack{padding:0;min-height:42px;width:42px}.sack:hover{background:#613174}.topic:hover{background:#f1e3f5}@media(max-width:410px){.topic{grid-template-columns:auto 1fr}.topic .status{grid-column:2}}
+.session,.settings{display:flex;gap:12px;align-items:center;justify-content:space-between}.session{background:#eee1f4;padding:10px 14px;border-radius:15px;margin:0 0 14px;position:sticky;top:4px;z-index:2}.session b{font-size:16px;margin-right:8px}.settings{align-items:stretch;flex-wrap:wrap;margin:14px 0}.settings label{display:grid;gap:7px;flex:1 1 170px;font-size:15px;font-weight:650}.settings input,.settings select{border:2px solid #d8c5df;border-radius:10px;padding:10px;width:100%;font:inherit;font-size:17px;min-height:46px;background:white;color:#38213e}.record{padding:12px 14px;border:1px solid #dfcfe5;border-radius:13px}.record summary{min-height:44px}.record small{font:normal 14px/1.6 system-ui;color:#665069}.attempt{padding:10px 0;border-top:1px solid #eadfec}.numbers{background:#f5eefa;border-radius:12px;padding:12px}hr{border:0;border-top:1px solid #dfcfe5;margin:20px 0}.bundle{border-radius:4px;border:2px solid #9472aa;background:#75498a}.sack{min-height:44px;min-width:44px}button{touch-action:manipulation}#overlay button{margin-top:12px}h3{margin:.5em 0}#lifeLeft:empty,#paceNote:empty{display:none}
+</style><main><header><div class="dragon"><svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M28 30 L24 10 L40 24 Z" fill="#f3c96c"/><path d="M72 30 L76 10 L60 24 Z" fill="#f3c96c"/>
+<circle cx="50" cy="56" r="37" fill="#c58cf5"/>
+<ellipse cx="50" cy="72" rx="21" ry="14" fill="#f6e6ff"/>
+<circle cx="36" cy="48" r="10" fill="#fff"/><circle cx="64" cy="48" r="10" fill="#fff"/>
+<circle cx="38" cy="49" r="5" fill="#241634"/><circle cx="62" cy="49" r="5" fill="#241634"/>
+<circle cx="40" cy="47" r="1.8" fill="#fff"/><circle cx="64" cy="47" r="1.8" fill="#fff"/>
+<circle cx="24" cy="64" r="6" fill="#ff9db5" opacity=".7"/><circle cx="76" cy="64" r="6" fill="#ff9db5" opacity=".7"/>
+<circle cx="44" cy="68" r="1.8" fill="#8b46d9"/><circle cx="56" cy="68" r="1.8" fill="#8b46d9"/>
+<path d="M40 76 Q50 84 60 76" fill="none" stroke="#241634" stroke-width="3" stroke-linecap="round"/>
+</svg></div><div><div class="meta">Терновое королевство</div><h1>Искорка и сад кристаллов</h1></div></header><div class="session" id="sessionBar" hidden><div><b id="timeLeft"></b> <b id="lifeLeft"></b><small id="paceNote"></small></div><button id="pauseGame">Ⅱ Пауза</button></div><section class="card" id="overlay" hidden><h2>Игра на паузе</h2><p>Время остановлено. Продолжи, когда будешь готова.</p><button class="primary" id="resumeGame">Продолжить решение</button></section><section class="card" id="game" aria-live="polite"><h2>Интерактивная игра для Лизы</h2><p>Для кнопок и журнала открой HTML в браузере или приложении с поддержкой JavaScript.</p></section></main>
+<script>
+'use strict';
+const game=document.querySelector('#game');
+const stages=[
+ {title:'Вычитание с переходом через десяток',icon:'💎',intro:'Начни с единиц. Если их мало, нажми на десяток: он превратится в 10 единиц.',pairs:[[46,23],[42,23],[43,23]]},
+ {title:'Мост над ручьём',icon:'🌿',intro:'Сравни цифры в столбце единиц.',pairs:[[60,24],[67,24],[51,26]]},
+ {title:'Ворота сада',icon:'🌸',intro:'Начни с единиц, затем проверь десятки и сотни.',pairs:[[258,134],[252,134],[352,174]]}
+];
+const names=['Единицы','Десятки','Сотни'],short=['Ед.','Дес.','Сот.'],units=['единиц','десятков','сотен'];
+const key='iskorka-garden-lesson-v1';
+let index=0, col, phase, topDigits, bottomDigits, actual, answer, feedback, stepText;
+let special=null;const practicePairs=[[231,145],[300,126],[500,238]];
+const count=stages.reduce((n,s)=>n+s.pairs.length,0);
+let solved=new Set(), earnedReward=false;
+const progressKey='iskorka-garden-solved-v2';
+try{
+ const stored=localStorage.getItem(progressKey);
+ if(stored!==null){
+  const ids=JSON.parse(stored);
+  if(Array.isArray(ids))solved=new Set(ids.filter(n=>Number.isInteger(n)&&n>=0&&n<count));
+ }else{
+  const previous=Number(localStorage.getItem(key));
+  if(Number.isInteger(previous)&&previous>0&&previous<=count)
+   for(let n=0;n<previous;n++)solved.add(n);
+ }
+}catch{}
+function save(){try{localStorage.setItem(progressKey,JSON.stringify([...solved]))}catch{}}
+function stageIds(i){
+ const offset=stages.slice(0,i).reduce((n,s)=>n+s.pairs.length,0);
+ return stages[i].pairs.map((_,j)=>offset+j)
+}
+function openStage(i){
+ const ids=stageIds(i);
+ index=ids.find(id=>!solved.has(id))??ids[0];
+ special=null;
+ start()
+}
+function button(label,action,cls=''){const e=document.createElement('button');e.textContent=label;e.className=cls;e.onclick=action;return e}
+function add(id,label,action,cls){document.getElementById(id).append(button(label,action,cls))}
+function home(){
+ closeRun('Прервано');
+ special=null;
+ game.innerHTML='<h2>Что потренируем?</h2><div id="topics" class="topics"></div><div class="actions" id="actions"></div>';
+ const topics=topicNames;
+ stages.forEach((s,i)=>{
+  const ids=stageIds(i),done=ids.filter(id=>solved.has(id)).length;
+  const tile=button('',()=>openStage(i),'topic');
+  tile.innerHTML='<span aria-hidden="true">'+s.icon+'</span><span><b>'+topics[i]+'</b><small>'+s.pairs.map(pair=>pair.join(' − ')).join(' · ')+'</small></span><span class="status">'+(done===ids.length?'Повторить':done+' из '+ids.length)+' →</span>';
+  document.getElementById('topics').append(tile)
+ });
+ add('actions','Открыть мастерскую задач',workshop);add('actions','Журнал учителя',journal);
+ if(solved.size===count)add('actions','Открыть ворота сада',finish,'primary')
+}
+function start(){
+ earnedReward=false;
+ const [a,b]=special===null?stages[Math.floor(index/3)].pairs[index%3]:practicePairs[special];
+ begin(special===null?'column'+index:'picture'+special);
+ topDigits=String(a).split('').reverse().map(Number);bottomDigits=String(b).split('').reverse().map(Number);
+ actual=topDigits.slice();answer=[];col=0;phase='choose';feedback='';stepText='';render()
+}
+function board(){
+ const cols=topDigits.map((_,c)=>c).reverse();
+ const row=(fn,prefix='',cl='')=>'<tr class="'+cl+'"><td>'+prefix+'</td>'+cols.map(c=>'<td class="'+(c===col&&phase!=='done'?'active':'')+'">'+fn(c)+'</td>').join('')+'</tr>';
+ return '<table aria-label="Вычитание в столбик"><thead><tr><th></th>'+cols.map(c=>'<th>'+short[c]+'</th>').join('')+'</tr></thead><tbody>'+row(c=>actual[c]!==topDigits[c]?actual[c]:'','','note')+row(c=>actual[c]===topDigits[c]?actual[c]:'<span class="old">'+topDigits[c]+'</span>')+row(c=>bottomDigits[c],'−')+row(c=>phase==='done'&&c===actual.length-1&&answer[c]===0?'':answer[c]??'·','','answer')+'</tbody></table>'
+}
+function picture(){
+ if(special!==null){
+ const group=(symbol,n)=>Array(n).fill(symbol).join(' ');
+ return '<div class="visual"><b>Как разложено число '+practicePairs[special][0]+'</b><p>▲ — сотня, △ — десяток, • — единица.</p><div class="dots">'+actual.slice().reverse().map((n,i)=>'<div>'+ (group(['▲','△','•'][i],n)||'—')+'</div>').join('')+'</div></div>'}
+ if(index>=3)return '';
+ const sack=phase==='choose'&&col===0?'<button type="button" class="bundle sack" aria-label="Разменять один десяток на десять единиц">10</button>':'<span class="bundle" aria-hidden="true">10</span>';
+ const sacks=sack.repeat(actual[1]);
+ const gems='<i class="gem" aria-hidden="true"></i>'.repeat(actual[0]);
+ return '<div class="visual"><p><b>Десятки</b> · '+actual[1]+'</p><div class="items">'+sacks+'</div><p><b>Единицы</b> · '+actual[0]+'</p><div class="items">'+gems+'</div></div>'
+}
+function render(){
+ const s=special===null?stages[Math.floor(index/3)]:{title:'Мастерская размена',icon:'💎',intro:'Смотри, как меняется рисунок, когда ты размениваешь сотню или десяток.'}, pair=special===null?s.pairs[index%3]:practicePairs[special];
+ const active=actual[col], low=bottomDigits[col],from=col===0?'десяток':'сотню';
+ const ask=phase==='bridge'?'В десятках стоит 0. Что разменяем первым?':phase==='choose'?(col===0?'Хватит ли '+active+' единиц, чтобы вычесть '+low+'?':'Хватит ли десятков, чтобы вычесть '+low+'?'):
+ phase==='digit'?names[col]+'. Сколько будет '+active+' − '+low+'?':pair[0]+' − '+pair[1]+' = '+Number(answer.slice().reverse().join(''));
+ game.innerHTML='<div class="toolbar"><span class="meta">'+(special===null?'Поляна '+(Math.floor(index/3)+1)+' из 3 · Пример '+(index%3+1)+' из 3':'Мастерская · Вычитание по рисунку')+'</span><button id="back">На карту</button></div><h2>'+s.icon+' '+s.title+'</h2><p>'+(special===null&&index<3&&phase!=='choose'?'Смотри на числа в выделенном столбце.':s.intro)+'</p><div class="work">'+board()+picture()+'</div>'+(stepText?'<p class="msg success">'+stepText+'</p>':'')+'<p id="question">'+ask+'</p><div id="controls" class="'+(phase==='digit'?'keys':'actions')+'"></div><p id="feedback" class="msg" hidden></p><details><summary>Подсказка Искорки</summary><p class="rule">Начни справа. Сравни верхнее и нижнее числа в выделенном столбце. Если сверху меньше, разменяй одну единицу соседнего разряда слева. В этом столбце прибавится 10, а слева останется на 1 меньше. Если числа равны, при вычитании получится 0.</p></details>';
+ if(phase!=='done')markStep(phase==='bridge'?'Размен сотни через ноль':names[col]+'. '+ask);
+ document.getElementById('back').onclick=special===null?home:workshop;
+ document.querySelectorAll('.sack').forEach(b=>b.onclick=()=>choose(true));
+ if(phase==='bridge'){add('controls','Одну сотню',()=>{if(!ready())return;actual[2]--;actual[1]+=10;feedback='';stepText='Разменяли 1 сотню на 10 десятков. Теперь можно взять один из этих десятков.';phase='choose';afterCorrect(render)});add('controls','Один десяток',()=>{if(ready()&&!mistake('Размен сотни через ноль','Один десяток','Одна сотня'))message('Сейчас десятков 0. Посмотри ещё на один столбец влево.')})}
+ else if(phase==='choose'){add('controls','Хватит',()=>choose(false));add('controls','Разменять '+from,()=>choose(true))}
+ else if(phase==='digit'){for(let n=0;n<10;n++)add('controls',String(n),()=>digit(n))}
+ else if(special!==null)add('controls','Проверить сложением →',catalog.get('proof'+special).play,'primary');
+ else add('controls',earnedReward?'Открыть ворота →':index%3===2?'Выбрать тему →':'Следующий пример →',advance,'primary');
+ if(feedback)message(feedback)
+}
+function message(t){feedback=t;const e=document.getElementById('feedback');e.textContent=t;e.hidden=false}
+function choose(exchange){
+ if(!ready())return;
+ const a=actual[col],b=bottomDigits[col],need=a<b;
+ if(exchange!==need){const swap=col===0?'Разменять десяток':'Разменять сотню';if(mistake(names[col]+' · нужен ли размен?',exchange?swap:'Хватит',need?swap:'Хватит'))return;message(need?a+' меньше '+b+'. Сколько добавится, если разменять '+(col===0?'один десяток':'одну сотню')+'?':a+(a===b?' равно ':' больше ')+b+'. Этого хватает. Какую кнопку выберешь?');return}
+ feedback='';
+ if(need&&actual[col+1]===0){phase='bridge';stepText='Единиц пока мало. Чтобы разменять десяток, сначала найди его в сотне.';render();return}
+ if(need){
+ const left=actual[col+1];actual[col+1]--;actual[col]+=10;
+ stepText=(col===0?'Разменяли 1 десяток на 10 единиц.':'Разменяли 1 сотню на 10 десятков.')+' '+names[col+1]+': '+left+' − 1 = '+actual[col+1]+'. '+names[col]+': '+a+' + 10 = '+actual[col]+'.';
+ if(col===0&&topDigits[1]===0&&topDigits[0]===0)stepText+=' Одна сотня превратилась в 9 десятков и 10 единиц.';
+ }else stepText=a+(a===b?' = ':' > ')+b+'. Можно сразу вычитать.';
+ phase='digit';afterCorrect(render)
+}
+function digit(n){
+ if(!ready())return;
+ const a=actual[col],b=bottomDigits[col];
+ if(n!==a-b){if(mistake(names[col]+': '+a+' − '+b,n,a-b))return;message('Сейчас сверху '+a+'. Отсчитай от '+a+' назад '+b+' и выбери ответ.');return}
+ feedback='';answer[col]=n;
+ if(col===actual.length-1){closeRun('Решено');phase='done';if(special===null){earnedReward=!solved.has(index)&&solved.size===count-1;solved.add(index);save()}stepText=special!==null?'Готово! Проверь ответ обратным действием.':['6 единиц хватает, чтобы вычесть 3. Все 4 десятка остались на месте.','В числе 42 было 4 десятка и 2 единицы. После размена стало 3 десятка и 12 единиц.','Трёх единиц хватило ровно. На месте единиц в ответе пишем 0.'][index]||'Верно! Ещё один участок пути пройден.'}
+ else{stepText=names[col]+': '+a+' − '+b+' = '+n+'. Переходим на один столбец влево.';col++;phase=col===actual.length-1?'digit':'choose'}
+ if(phase==='done')render();else afterCorrect(render)
+}
+function advance(){if(earnedReward){finish();return}if(index%3===2){home();return}index++;start()}
+function finish(){
+ special=null;
+ game.innerHTML='<div class="award">🐉 🌸 💎</div><h2>Ворота сада открыты!</h2><p>Лиза, ты решила все 9 примеров. Искорка дарит тебе хрустальный цветок.</p><p><b>Загадка у ворот.</b> Почему в примере 42 − 23 нужен размен десятка, а в примере 43 − 23 можно сразу вычитать? Объясни Искорке своими словами.</p><details><summary>Сравнить объяснения</summary><p>В числе 42 только 2 единицы. Чтобы вычесть 3, разменяем десяток. В числе 43 ровно 3 единицы — их хватает.</p></details><div id="actions" class="actions"></div>';add('actions','В мастерскую задач',workshop,'primary');add('actions','Пройти ещё раз',()=>{solved.clear();save();openStage(0)})
+}
+
+const field=(label,value,hint)=>({label,value:String(value),hint});
+const story=(title,text,fields,explain)=>({title,text,fields,explain});
+const stories=[
+ story('У доктора Пилюлькина','В больнице у доктора Пилюлькина две палаты. В первой палате лежат 8 малышей, а во второй — 14 малышей. Утром выписались 5 малышей. Сколько малышей после этого осталось в больнице у Пилюлькина?',[field('Сколько малышей было в двух палатах вместе?',22,'Сложи 8 и 14.'),field('Сколько малышей осталось?',17,'Когда малыши выписываются, их становится меньше. Вычти 5 из общего количества.')],'8 + 14 = 22. Затем 22 − 5 = 17. В больнице осталось 17 малышей.'),
+ story('Фонарики для праздника','Искорка украсил две аллеи. На первой горело 126 фонариков, на второй — 85. Подул ветер, и 37 фонариков погасли. Сколько фонариков осталось гореть?',[field('Сколько фонариков горело сначала?',211,'Сложи число фонариков на двух аллеях.'),field('Сколько фонариков осталось гореть?',174,'Из общего количества вычти погасшие фонарики.')],'126 + 85 = 211. Затем 211 − 37 = 174. Остались гореть 174 фонарика.'),
+ story('Открытки для выставки','На выставке в одном зале висели 148 открыток, а в другом — 96. Художница принесла и повесила ещё 57 открыток. Сколько открыток теперь на выставке?',[field('Сколько открыток было в двух залах сначала?',244,'Сложи 148 и 96.'),field('Сколько открыток стало?',301,'Художница добавила открытки. Что нужно сделать с числом 57?')],'148 + 96 = 244. Затем 244 + 57 = 301. Теперь на выставке 301 открытка.')
+];
+function badColumn(a,b,c){
+ const row=(x,left,sign)=>{const digs=String(x)[left?'padEnd':'padStart'](3,' ').split('');return '<tr><td>'+sign+'</td>'+digs.map(n=>'<td>'+n+'</td>').join('')+'</tr>'};
+ return '<table class="digitsGrid" aria-label="Запись с ошибкой"><tr><th></th><th>Сот.</th><th>Дес.</th><th>Ед.</th></tr>'+row(a,true,'')+row(b,false,'+')+row(c,false,'')+row(10*a+b+c,false,'=')+'</table>'
+}
+function errorCard(name,a,b,c){
+ return {title:'Ошибка в столбике · '+name,text:name+' складывает числа '+a+', '+b+' и '+c+'. Посмотри на запись. Какая цифра первого числа должна стоять в столбце единиц?',html:badColumn(a,b,c),fields:[field('Цифра единиц первого числа',a%10,'Прочитай число '+a+'. Единицы стоят справа.'),field('Запиши три числа в тетради правильно. Чему равна сумма?',a+b+c,'Сдвинь первое число на одну клетку вправо. Складывай с единиц.')],explain:'Первое число сдвинуто на клетку влево. Единицы пиши под единицами, десятки под десятками. '+a+' + '+b+' + '+c+' = '+(a+b+c)+'.'}
+}
+const errors=[errorCard('Толя',41,273,136),errorCard('Лиза',32,145,218),errorCard('Искорка',24,316,152)];
+function checkCard([a,b]){return story('Проверка сложением','Ты вычислила '+a+' − '+b+' = '+(a-b)+'. Сложи разность и число, которое вычитала.',[field((a-b)+' + '+b+' = ?',a,'Должно получиться число из самого начала примера.')],'Получилось '+a+' — то самое число, из которого вычитали. Проверка сошлась.')}
+const inverses=[
+ {title:'Две стрелки',text:'Начни с любого числа a. Сначала прибавь 8. Какая операция вернёт тебя к a? Затем начни с b и вычти 5. Как вернуться к b?',html:'<div class="scheme">a ⟶ (+8) ⟶ □ ⟶ (?) ⟶ a<br>b ⟶ (−5) ⟶ □ ⟶ (?) ⟶ b</div>',fields:[field('Обратная операция к +8 (введи знак и число)','-8','Чтобы вернуться, вычти то, что прибавила.'),field('Обратная операция к −5','+5','Прибавь то, что вычла.')],explain:'a + 8 − 8 = a. И b − 5 + 5 = b.'},
+ story('Туда и обратно','Назови ответ устно, а затем впиши его. В трёх последних полях введи латинскую букву.',[field('987 − 394 + 394',987,'Сначала вычли 394, затем вернули.'),field('526 + 217 − 217',526,'Прибавили и вычли одно и то же число.'),field('n + 9 − 9','n','С какого числа начали?'),field('k − 7 + 7','k','Обратные действия возвращают начальное число.'),field('a − d + d','a','С какого числа начали?')],'Если вычесть и прибавить одно и то же число, вернёшься к началу.'),
+ story('Неизвестное число','Сначала скажи, как называется неизвестное число. Затем найди его.',[field('x − 549 = 308. Чему равен x?',857,'Неизвестно уменьшаемое. Прибавь к 308 число 549.'),field('x + 72 = 215. Чему равен x?',143,'Неизвестно слагаемое. Вычти 72 из суммы.'),field('320 − x = 128. Чему равен x?',192,'Неизвестно вычитаемое. Из 320 вычти 128.')],'Проверяем подстановкой. 857 − 549 = 308. 143 + 72 = 215. 320 − 192 = 128.')
+];
+const twoWays=[
+ story('Поездка в трамвае','В трамвае ехало 25 пассажиров. На остановке 8 вышли, а 4 вошли. Сколько пассажиров стало?',[field('Первый способ. Сколько осталось сразу после выхода?',17,'25 − 8.'),field('Сколько стало после посадки?',21,'К оставшимся прибавь 4.'),field('Второй способ. На сколько больше вышло, чем вошло?',4,'Найди разницу между 8 и 4.'),field('Вычти эту разницу из 25. Сколько пассажиров?',21,'Стало на 4 пассажира меньше.')],'По порядку: (25 − 8) + 4 = 21. По изменению: 25 − (8 − 4) = 21.'),
+ story('Пчёлы у улья','В улье было 372 пчелы. Из улья вылетели 19 пчёл, а залетели 29. Сколько пчёл стало?',[field('Первый способ. Сколько осталось после вылета?',353,'Вычти 19 из 372.'),field('Сколько стало после прилёта?',382,'К оставшимся прибавь 29.'),field('Второй способ. На сколько больше прилетело, чем улетело?',10,'Из 29 вычти 19.'),field('Прибавь эту разницу к 372. Сколько пчёл?',382,'Число пчёл увеличилось на 10.')],'По порядку: (372 − 19) + 29 = 382. По изменению: 372 + (29 − 19) = 382.')
+];
+function shape(kind,x,y,r,fill){
+ const attr='fill="'+fill+'" stroke="#493647" stroke-width="2"';
+ if(kind==='square')return '<rect x="'+(x-r)+'" y="'+(y-r)+'" width="'+2*r+'" height="'+2*r+'" '+attr+'/>';
+ if(kind==='circle')return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+attr+'/>';
+ const points=kind==='triangle'?[[x,y-r],[x+r,y+r],[x-r,y+r]]:Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,v=i%2?r*.45:r;return [x+v*Math.cos(a),y+v*Math.sin(a)]});
+ return '<polygon points="'+points.map(p=>p.join(',')).join(' ')+'" '+attr+'/>'
+}
+function shapePanel(outside){
+ const big=['square','circle','square','triangle','square','star'],little=['triangle','square','circle','square','star','circle'];
+ return '<svg viewBox="0 0 200 174" role="img" aria-label="'+(outside?'Правая таблица':'Левая таблица')+'">'+big.map((b,i)=>{const x=(i%2)*100,y=Math.floor(i/2)*58;return '<rect x="'+x+'" y="'+y+'" width="100" height="58" fill="white" stroke="#937f96"/>'+shape(b,x+(outside?32:50),y+29,21,'white')+shape(little[i],x+(outside?79:50),y+29,8,i===0||i===3||i===4?'#e376a1':'#64a9d4')}).join('')+'</svg>'
+}
+const logic=[{title:'Внутри или снаружи?',text:'В каждой клетке найди большую и маленькую фигуры. Чем расположение маленьких фигур слева отличается от их расположения справа?',html:'<div class="shapeGrid">'+shapePanel(false)+shapePanel(true)+'</div>',fields:[field('Слева маленькая фигура где? Напиши «внутри» или «снаружи».','внутри','Посмотри на маленький треугольник и большой квадрат.'),field('А справа?','снаружи','Маленькая фигура лежит рядом с большой.')],explain:'Слева маленькая фигура всегда внутри большой, справа — снаружи.'}];
+const sequences=[
+ [[20,14,17,11],[11,14,17,20],[23,26,29],'Каждый раз прибавляем 3. Например, 20 — единственное круглое число.'],
+ [[4,1,16,8,2],[1,2,4,8,16],[32,64,128],'Каждое число прибавляем к самому себе. Например, 1 — единственное нечётное число.'],
+ [[305,35,215,125],[35,125,215,305],[395,485,575],'Каждый раз прибавляем 90. Например, 35 — единственное двузначное число.']
+];
+for(const [numbers,order,next,rule] of sequences){logic.push(story('Ряд '+numbers.join(', '),'Какое число ты назвала бы лишним? Объясни свой выбор вслух. Затем используй все числа.',[field('Запиши все числа по возрастанию через пробел',order.join(' '),'Начни с самого маленького числа.'),field('Запиши следующие три числа через пробел',next.join(' '),'Сравни два соседних числа. '+rule.split('. ')[0]+'.')],rule+' Можно выбрать другое лишнее число, если объяснишь свой признак.'))}
+logic.push(story('Шаг через два','Впиши пропущенные числа по порядку, затем назови весь ряд от 20 до 2.',[field('2, 4, 6, □, 10, □, 14, □, □, 20','8 12 16 18','Прибавляй 2 к предыдущему числу. Пиши через пробел.')],'Обратно: 20, 18, 16, 14, 12, 10, 8, 6, 4, 2.'));
+logic.push({title:'Шифр у ворот',text:'Реши примеры в тетради. Замени каждое число его буквой и прочитай пословицу.',html:'<div class="cipher">'+['Ь · 15 − 7','Т · 28 + 32','М · 94 − 8','Д · 56 + 37','О · 49 − 42','У · 80 − 25','Ч · 34 + 9','И · 42 − 18'].map(x=>'<span>'+x+'</span>').join('')+'</div><b>55 43 24 60 8 &nbsp;—&nbsp; 55 86 &nbsp; 60 7 43 24 60 8</b>',fields:[field('Первое слово','учить','55 = У, 43 = Ч.'),field('Второе слово','ум','86 = М.'),field('Третье слово','точить','60 = Т, 7 = О.')],explain:'«Учить — ум точить». Как бы ты объяснила эту пословицу Искорке?'});
+const groups=[['Задачи в два действия',stories],['Найди ошибку в столбике',errors],['Размен и проверка сложением',practicePairs],['Обратные действия и уравнения',inverses],['Реши двумя способами',twoWays],['Фигуры, ряды и шифр',logic]];
+function workshop(){
+ closeRun('Прервано');
+ special=null;
+ game.innerHTML='<div class="toolbar"><span class="meta">Терновое королевство</span><button id="back">На карту</button></div><h2>Мастерская задач</h2><p>Выбери любую дверь.</p><div class="shelf" id="doors"></div>';
+ document.getElementById('back').onclick=home;
+ groups.forEach(([name,items],i)=>add('doors',name,()=>room(i)))
+}
+let currentRoom=0;
+function room(i){
+ closeRun('Прервано');
+ currentRoom=i;special=null;const [name,items]=groups[i];
+ game.innerHTML='<div class="toolbar"><span class="meta">Мастерская задач</span><button id="back">Все двери</button></div><h2>'+name+'</h2><div class="shelf" id="doors"></div>';
+ document.getElementById('back').onclick=workshop;
+ const done=new Set(readAttempts().filter(r=>r.status==='Решено').map(r=>r.task));
+ items.forEach((item,j)=>{const id=items===practicePairs?'picture'+j:item.id;const task=catalog.get(id);add('doors',task.title+(done.has(id)?' ✓':''),task.play)})
+}
+function normal(v){return v.toLowerCase().trim().replace(/−/g,'-').replace(/[,;]+/g,' ').replace(/\s+/g,' ').replace(/ё/g,'е')}
+function showCard(card){
+ begin(card.id);
+ game.innerHTML='<div class="toolbar"><span class="meta">Мастерская задач</span><button id="back">К заданиям</button></div><h2>'+card.title+'</h2><p>'+card.text+'</p>'+(card.html||'')+'<div id="steps"></div><div id="taskAction" class="actions"></div><p id="help" hidden class="msg"></p>';
+ document.getElementById('back').onclick=()=>room(currentRoom);
+ let step=0;
+ function next(){
+ const box=document.getElementById('taskAction');box.replaceChildren();
+ if(step===card.fields.length){closeRun('Решено');const p=document.createElement('p');p.className='msg success';p.textContent=card.explain;document.getElementById('steps').append(p);add('taskAction','К заданиям',()=>room(currentRoom),'primary');return}
+ const f=card.fields[step],line=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input');markStep(f.label);line.className='line';input.id='field'+step;input.autocomplete='off';if(/^\d+$/.test(f.value))input.inputMode='numeric';label.htmlFor=input.id;label.textContent=f.label;line.append(label,input);document.getElementById('steps').append(line);if(step)input.focus();
+ const help=document.getElementById('help');const check=()=>{if(input.disabled||!ready())return;if(!input.value.trim()){help.textContent='Сначала введи ответ.';help.hidden=false;return}if(normal(input.value)!==normal(f.value)){if(mistake(f.label,input.value,f.value))return;help.textContent=f.hint;help.hidden=false;input.focus();return}help.hidden=true;input.disabled=true;label.className='correct';step++;if(step===card.fields.length)next();else afterCorrect(next)};
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};add('taskAction','Проверить',check,'primary');add('taskAction','Подсказка',()=>{help.textContent=f.hint;help.hidden=false})
+ }next()
+}
+
+
+
+function reportSheets(records){
+ const summary=[['Раздел','Задание','Попытки','Повторные попытки','Успешные решения','Ошибки','Активное время, с']];
+ for(const g of summaries(records))summary.push([g.group,g.title,g.tries,g.tries-1,g.wins,g.errors,seconds(g.ms)]);
+ const tries=[['Дата и время (местные)','Раздел','Задание','Попытка №','Результат','Активное время, с','Ошибки','Последний шаг','Лимит, с (0 = без лимита)','Жизни (0 = без лимита)','Пауза между шагами, с']];
+ const errors=[['Дата и время начала','Раздел','Задание','Попытка №','На какой секунде','Шаг','Ответ ученицы','Верный ответ']];
+ const ids=new Map();
+ for(const r of records){
+  const n=(ids.get(r.task)||0)+1;ids.set(r.task,n);
+  const date=new Date(r.start).toLocaleString('ru-RU');
+  tries.push([date,r.group,r.title,n,resultStatus(r),seconds(r.ms),r.errors.length,r.step||'',r.settings.seconds,r.settings.lives,r.settings.delay/1000]);
+  for(const e of r.errors)errors.push([date,r.group,r.title,n,seconds(e.ms),e.step,e.given,e.expected])
+ }
+ return [['Сводка',summary],['Попытки',tries],['Ошибки',errors]]
+}
+function sheetXml(rows){
+ const main='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+ const widths=rows[0].map((h,i)=>Math.max(12,Math.min(54,rows.reduce((m,r)=>Math.max(m,String(r[i]??'').length),0)+3)));
+ const cols=widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('');
+ const data=rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,j)=>{
+  const pos=String.fromCharCode(65+j)+(i+1);
+  if(typeof v==='number')return '<c r="'+pos+'"><v>'+v+'</v></c>';
+  return '<c r="'+pos+'" t="inlineStr"><is><t xml:space="preserve">'+safe(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')+'</t></is></c>'
+ }).join('')+'</row>').join('');
+ return '<worksheet xmlns="'+main+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols+'</cols><sheetData>'+data+'</sheetData><autoFilter ref="A1:'+String.fromCharCode(64+widths.length)+rows.length+'"/></worksheet>'
+}
+// XLSX is an Open Packaging Conventions ZIP. Store the XML parts uncompressed.
+function zipParts(parts){
+ const encoder=new TextEncoder(),local=[],directory=[];
+ const crcTable=Array.from({length:256},(_,i)=>{let n=i;for(let k=0;k<8;k++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0});
+ function header(size,fields){const buf=new Uint8Array(size),v=new DataView(buf.buffer);for(const [offset,n,bytes] of fields){if(bytes===4)v.setUint32(offset,n,true);else v.setUint16(offset,n,true)}return buf}
+ let offset=0,dirSize=0;
+ for(const [path,content] of parts){
+  const name=encoder.encode(path),data=encoder.encode(content);
+  let crc=0xffffffff;for(const byte of data)crc=(crc>>>8)^crcTable[(crc^byte)&255];crc=(crc^0xffffffff)>>>0;
+  const n=data.length;
+  const a=header(30,[[0,0x04034b50,4],[4,20],[12,33],[14,crc,4],[18,n,4],[22,n,4],[26,name.length]]);
+  const b=header(46,[[0,0x02014b50,4],[4,20],[6,20],[14,33],[16,crc,4],[20,n,4],[24,n,4],[28,name.length],[42,offset,4]]);
+  local.push(a,name,data);directory.push(b,name);offset+=30+name.length+n;dirSize+=46+name.length
+ }
+ const end=header(22,[[0,0x06054b50,4],[8,parts.length],[10,parts.length],[12,dirSize,4],[16,offset,4]]);
+ return [...local,...directory,end]
+}
+function excelBytes(records){
+ const sheets=reportSheets(records),ns='http://schemas.openxmlformats.org',office=ns+'/officeDocument/2006/relationships',pkg=ns+'/package/2006/relationships',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const parts=[
+  ['[Content_Types].xml','<Types xmlns="'+ns+'/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+mime+'sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+mime+'worksheet+xml"/>').join('')+'</Types>'],
+  ['_rels/.rels','<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+office+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml','<workbook xmlns="'+ns+'/spreadsheetml/2006/main" xmlns:r="'+office+'"><sheets>'+sheets.map(([name],i)=>'<sheet name="'+name+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels','<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+office+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>']
+ ];
+ sheets.forEach(([,rows],i)=>parts.push(['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(rows)]));
+ return zipParts(parts)
+}
+function downloadReport(records){
+ const blob=new Blob(excelBytes(records),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ const name='Лиза-журнал-'+new Date().toLocaleDateString('ru-RU')+'.xlsx';
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+
+
+
+const dbPrefix='liza.math.attempt.1.';
+const prefsKey='liza.math.settings.1';
+const defaults={seconds:0,lives:0,delay:0};
+let options={...defaults},memory=new Map(),diskOK=true;
+const $=id=>document.getElementById(id);
+function storeValue(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{diskOK=false}}
+try{
+ const saved=JSON.parse(localStorage.getItem(prefsKey)||'{}');
+ for(const [k,max] of Object.entries({seconds:3600,lives:30,delay:3000})){
+  if(Number.isInteger(saved[k])&&saved[k]>=0&&saved[k]<=max)options[k]=saved[k];
+ }
+ localStorage.setItem(prefsKey,JSON.stringify(options));
+}catch{diskOK=false}
+function readAttempts(){
+ try{for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);if(!k||!k.startsWith(dbPrefix))continue;
+  if(run&&k===dbPrefix+run.id)continue;
+  const rec=JSON.parse(localStorage.getItem(k));if(rec&&rec.id&&Array.isArray(rec.errors)&&(diskOK||!memory.has(rec.id)))memory.set(rec.id,rec);
+ }}catch{diskOK=false}
+ return [...memory.values()].sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id))
+}
+const catalog=new Map();
+const topicNames=['Вычитание с переходом через десяток','Вычитание с нулём в единицах','Вычитание трёхзначных чисел'];
+stages.forEach((stage,i)=>stage.pairs.forEach((pair,j)=>{
+ const n=i*3+j;
+ catalog.set('column'+n,{title:pair.join(' − '),group:topicNames[i],play(){special=null;index=n;start()}})
+}));
+groups.forEach(([name,items],i)=>items.forEach((item,j)=>{
+ if(items===practicePairs){
+  catalog.set('picture'+j,{title:item.join(' − '),group:name,play(){currentRoom=i;special=j;start()}});
+  const card=checkCard(item);card.id='proof'+j;
+  catalog.set(card.id,{title:card.fields[0].label,group:'Проверка сложением',play(){currentRoom=i;showCard(card)}})
+ }else{
+  item.id='room'+i+'-'+j;
+  catalog.set(item.id,{title:item.title,group:name,play(){currentRoom=i;showCard(item)}})
+ }
+}));
+let run=null,tickAt=null,paused=false,transition=null,transitionLeft=0,lastWrite=0;
+const seconds=ms=>Math.round(ms/1000);
+function clock(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function persistRun(){if(run){memory.set(run.id,run);storeValue(dbPrefix+run.id,run);lastWrite=Date.now()}}
+function begin(id){
+ closeRun('Прервано');
+ const task=catalog.get(id);
+ run={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),task:id,title:task.title,group:task.group,start:Date.now(),ms:0,errors:[],status:'В работе',settings:{...options},step:''};
+ tickAt=performance.now();paused=false;persistRun();hud()
+}
+function account(){
+ if(tickAt===null)return;
+ const now=performance.now(),dt=Math.max(0,now-tickAt);tickAt=now;
+ if(!run||paused)return;
+ if(transition){transitionLeft=Math.max(0,transitionLeft-dt);return}
+ run.ms+=dt;
+ if(run.settings.seconds)run.ms=Math.min(run.ms,run.settings.seconds*1000)
+}
+function closeRun(status){
+ if(!run)return;
+ account();run.status=status;persistRun();run=null;tickAt=null;transition=null;paused=false;
+ $('overlay').hidden=true;$('game').hidden=false;hud()
+}
+function hud(){
+ const bar=$('sessionBar');bar.hidden=!run;
+ if(!run)return;
+ const cfg=run.settings;
+ $('timeLeft').textContent=cfg.seconds?'Осталось '+clock(Math.ceil(cfg.seconds-run.ms/1000)):'Время '+clock(run.ms/1000);
+ $('lifeLeft').textContent=cfg.lives?'Жизни '+Math.max(0,cfg.lives-run.errors.length)+' из '+cfg.lives:'';
+ $('pauseGame').hidden=paused;
+ $('paceNote').textContent=transition?'Верно! Следующий шаг через '+Math.ceil(transitionLeft/1000)+' с.':'';
+}
+function pauseGame(){
+ if(!run||paused)return;
+ account();if(expired())return;
+ paused=true;persistRun();$('game').hidden=true;$('overlay').hidden=false;$('resumeGame').focus();hud()
+}
+function resumeGame(){
+ if(!run||!paused)return;
+ paused=false;tickAt=performance.now();$('overlay').hidden=true;$('game').hidden=false;hud();$('pauseGame').focus()
+}
+function stopScreen(status){
+ const id=run.task,last=run.errors[run.errors.length-1],title=run.title;
+ closeRun(status);
+ game.innerHTML='<h2></h2><p id="stopped"></p><div class="actions" id="actions"></div>';
+ game.querySelector('h2').textContent=status==='Время вышло'?'Время вышло':'Жизни закончились';
+ $('stopped').textContent='Задание «'+title+'». '+(last&&status==='Закончились жизни'?'Последний шаг: '+last.step+'. ':'')+'Попытка записана.';
+ add('actions','Попробовать ещё раз',catalog.get(id).play,'primary');add('actions','Выбрать тему',home);add('actions','Журнал учителя',journal)
+}
+function expired(){
+ if(run&&run.settings.seconds&&run.ms>=run.settings.seconds*1000){stopScreen('Время вышло');return true}
+ return false
+}
+function ready(){if(!run||paused||transition)return false;account();return !expired()}
+function mistake(step,given,expected){
+ if(!run)return true;
+ run.errors.push({step,given:String(given).slice(0,250),expected:String(expected),ms:Math.round(run.ms)});
+ persistRun();hud();
+ if(run.settings.lives&&run.errors.length>=run.settings.lives){stopScreen('Закончились жизни');return true}
+ return false
+}
+function afterCorrect(next){
+ if(!run||run.settings.delay===0){next();return}
+ transition=next;transitionLeft=run.settings.delay;tickAt=performance.now();hud()
+}
+function pulse(){
+ if(!run||paused)return;
+ account();if(expired())return;
+ if(transition&&transitionLeft<=0){const next=transition;transition=null;next()}
+ if(Date.now()-lastWrite>=1500)persistRun();
+ hud()
+}
+function markStep(label){if(run){run.step=label;persistRun()}}
+function safe(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))}
+function resultStatus(r){return r.status==='В работе'?'Прервано':r.status}
+function summaries(records){
+ const grouped=new Map();
+ for(const r of records){
+  if(!grouped.has(r.task))grouped.set(r.task,{id:r.task,title:r.title,group:r.group,tries:0,wins:0,ms:0,errors:0});
+  const g=grouped.get(r.task);g.tries++;g.wins+=Number(r.status==='Решено');g.ms+=r.ms;g.errors+=r.errors.length
+ }
+ return [...grouped.values()]
+}
+function journal(){
+ closeRun('Прервано');
+ const records=readAttempts(),sums=summaries(records),won=sums.filter(g=>g.wins).length;
+ game.innerHTML='<div class="toolbar"><h2>Журнал учителя</h2><button id="toMenu">К занятиям</button></div><h3>Настройки тренировки</h3><p class="meta">Для каждой новой попытки. Ноль в первых двух полях снимает ограничение.</p><div class="settings"><label>Время на задание, сек.<input id="seconds" type="number" min="0" max="3600" step="1" inputmode="numeric"></label><label>Жизней на задание<input id="lives" type="number" min="0" max="30" step="1" inputmode="numeric"></label><label>Скорость смены шагов<select id="delay"><option value="0">Сразу</option><option value="1000">Пауза 1 секунда</option><option value="3000">Пауза 3 секунды</option></select></label></div><div class="actions"><button id="saveSettings">Сохранить настройки</button><span role="status" id="notice"></span></div><hr><div class="toolbar"><h3>Результаты Лизы</h3><button class="primary" id="export">Скачать Excel (.xlsx)</button></div><p id="storeMsg" class="meta"></p><p class="numbers">Решено заданий: <b>'+won+'</b> · Попыток: <b>'+records.length+'</b> · Время решения: <b>'+clock(seconds(records.reduce((s,r)=>s+r.ms,0)))+'</b></p><div id="report"></div>';
+ $('toMenu').onclick=home;
+ for(const k of Object.keys(defaults))$(k).value=options[k];
+ const storageMsg=()=>{$('storeMsg').textContent=diskOK?'История сохраняется в этом браузере. Паузы и ожидание следующего шага исключены из времени решения.':'Браузер запретил сохранение. Скачайте Excel до закрытия страницы.'};
+ storageMsg();
+ $('saveSettings').onclick=()=>{
+  for(const k of ['seconds','lives']){if(!$(k).value.trim()||!$(k).checkValidity()){$('notice').textContent='Введите целое число от 0 до '+$(k).max+'.';$(k).focus();return}}
+  options={seconds:Number($('seconds').value),lives:Number($('lives').value),delay:Number($('delay').value)};
+  storeValue(prefsKey,options);storageMsg();$('notice').textContent=diskOK?'Настройки сохранены.':'Настройки применены до закрытия страницы.'
+ };
+ $('export').onclick=()=>downloadReport(readAttempts());
+ if(!records.length){$('report').textContent='После первого задания здесь появятся попытки, время решения и шаги с ошибками.';return}
+ for(const g of sums){
+  const details=document.createElement('details');details.className='record';
+  const attempts=records.filter(r=>r.task===g.id);
+  details.innerHTML='<summary>'+safe(g.title)+' <small>'+safe(g.group)+' · Попыток: '+g.tries+' · Повторных: '+(g.tries-1)+' · Решено раз: '+g.wins+' · Ошибок: '+g.errors+' · '+clock(seconds(g.ms))+'</small></summary>';
+  for(let i=attempts.length-1;i>=0;i--){
+   const r=attempts[i],p=document.createElement('div');p.className='attempt';
+   p.innerHTML='<b>Попытка '+(i+1)+' · '+safe(resultStatus(r))+'</b><small>'+safe(new Date(r.start).toLocaleString('ru-RU'))+' · '+clock(seconds(r.ms))+'</small>';
+   if(r.status!=='Решено'&&r.step){const line=document.createElement('small');line.textContent='Последний шаг: '+r.step;p.append(line)}
+   for(const err of r.errors){const line=document.createElement('small');line.textContent=clock(seconds(err.ms))+' · '+err.step+' · Ответ: '+err.given+' · Верно: '+err.expected;p.append(line)}details.append(p)
+  }
+  if(catalog.has(g.id))details.append(button('Решить ещё раз',catalog.get(g.id).play));$('report').append(details)
+ }
+}
+$('pauseGame').onclick=pauseGame;$('resumeGame').onclick=resumeGame;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
+window.addEventListener('pagehide',pauseGame);
+setInterval(pulse,200);
+
+
+home()
+</script></html>

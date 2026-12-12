@@ -1,0 +1,1890 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Лунное чаепитие</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Philosopher:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style id="mq-style">
+/* Layout: лавандовая тетрадь под ночным небом; шапка с гербом феи, жизни и таймер; лента-метр и стол к чаепитию как прогресс; ниже — комнаты-игры по одной */
+:root {
+  --paper: #f7f3fc;
+  --grid: #ece3f7;
+  --card: #ffffff;
+  --ink: #3a1f5e;
+  --muted: #76659a;
+  --line: #dccdf0;
+  --tape: #f0c357;
+  --tape-ink: #4a3405;
+  --tri: #7a3dc4;
+  --night: #2a1748;
+  --night-ink: #f3eaff;
+  --good: #2b8a5f;
+  --good-bg: #e4f4ec;
+  --bad: #cf3f63;
+  --bad-bg: #fce6ec;
+  --rest: rgba(247, 243, 252, 0.74);
+  --grass: #e5f1dc; --grass2: #d9eacd; --grassline: #bcd6a8; --pen: #f8e2ef; --fence: #7a4a2a;
+  --f-display: "Philosopher", "Georgia", "Times New Roman", serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16102a; --grid: #211839; --card: #1e1634; --ink: #f0e7ff; --muted: #ab9bcf; --line: #3a2c5e;
+    --tape: #e2b54b; --tape-ink: #2d2103; --tri: #b88cff; --night: #0f0a1f; --night-ink: #f3eaff; --good: #5cc895; --good-bg: #173a2b; --bad: #ff7f9a; --bad-bg: #45202c;
+    --rest: rgba(22, 16, 42, 0.74); color-scheme: dark;
+    --grass: #1c3122; --grass2: #213827; --grassline: #2f4d36; --pen: #4a2b44; --fence: #d79d5f;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16102a; --grid: #211839; --card: #1e1634; --ink: #f0e7ff; --muted: #ab9bcf; --line: #3a2c5e;
+  --tape: #e2b54b; --tape-ink: #2d2103; --tri: #b88cff; --night: #0f0a1f; --night-ink: #f3eaff; --good: #5cc895; --good-bg: #173a2b; --bad: #ff7f9a; --bad-bg: #45202c;
+  --rest: rgba(22, 16, 42, 0.74); color-scheme: dark;
+  --grass: #1c3122; --grass2: #213827; --grassline: #2f4d36; --pen: #4a2b44; --fence: #d79d5f;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 48px; display: grid; gap: 18px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 7vw, 3.4rem); font-weight: 700; letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; font-weight: 700; }
+h3 { font-size: 1.45rem; }
+p { margin: 0; }
+.sub { color: var(--muted); font-weight: 600; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; }
+.f-ink { fill: var(--ink); } .f-tri { fill: var(--tri); } .f-bad { fill: var(--bad); } .f-tape { fill: var(--tape); } .f-tapeink { fill: var(--tape-ink); }
+.f-nightink { fill: var(--night-ink); } .s-tape { stroke: var(--tape); }
+.s-ink { stroke: var(--ink); } .s-tapeink { stroke: var(--tape-ink); } .s-bad { stroke: var(--bad); } .s-muted { stroke: var(--muted); }
+
+/* Жизни и таймер */
+.hud { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.hearts { display: flex; flex-wrap: wrap; gap: 3px; }
+.heart { display: block; }
+.heart.lost-now { animation: pop .5s; }
+@keyframes pop { 40% { transform: scale(1.35); } }
+.timer {
+  display: inline-flex; gap: 6px; align-items: center; font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 3px 12px 3px 8px;
+}
+.timer.low { color: var(--bad); border-color: var(--bad); }
+
+/* Портновский метр */
+.tape-box { display: grid; gap: 6px; }
+.tape-wrap { padding-inline: 10px; }
+.tape {
+  position: relative; height: 54px; border-radius: 6px; background-color: var(--tape);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);
+  background-image:
+    repeating-linear-gradient(90deg, var(--tape-ink) 0 1px, transparent 1px 1%),
+    repeating-linear-gradient(90deg, var(--tape-ink) 0 1.5px, transparent 1.5px 5%),
+    repeating-linear-gradient(90deg, var(--tape-ink) 0 2px, transparent 2px 10%);
+  background-size: 100% 26%, 100% 42%, 100% 60%;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+.tape-rest { position: absolute; top: 0; right: 0; bottom: 0; background: var(--rest); transition: width .6s ease; }
+.tape-nums { position: relative; height: 20px; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tape-nums span { position: absolute; transform: translateX(-50%); }
+.tape-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-weight: 700; }
+.tape-label b { font-variant-numeric: tabular-nums; }
+
+/* Станции */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab {
+  font: 700 15px var(--f-body); color: var(--ink); background: var(--card); border: 1.5px solid var(--line);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center;
+}
+.tab .cnt { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab[aria-selected="true"] { border-color: var(--tri); box-shadow: inset 0 0 0 1.5px var(--tri); }
+.tab.complete .cnt { color: var(--good); }
+.tab.complete .cnt::before { content: "✓ "; }
+
+.panel { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 20px 18px; display: grid; gap: 16px; min-width: 0; }
+.panel-head { display: grid; gap: 4px; }
+.panel-head p { color: var(--muted); max-width: 62ch; }
+
+button { font-family: var(--f-body); }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--tri); outline-offset: 2px; }
+.btn {
+  font: 800 15px var(--f-body); border-radius: 10px; padding: 8px 14px; cursor: pointer;
+  background: var(--tri); color: var(--card); border: 0;
+}
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn.sm { padding: 6px 10px; font-size: 14px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.len { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fb { font-weight: 700; font-size: 14px; min-height: 1.2em; }
+.fb.ok { color: var(--good); }
+.fb.no { color: var(--bad); }
+.done-mark { color: var(--good); font-weight: 800; }
+
+/* Сравни */
+.cmp-list { display: grid; gap: 10px; }
+.cmp-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 12px; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--line); }
+.cmp-row .len:first-child { text-align: right; }
+.cmp-row .fb { grid-column: 1 / -1; text-align: center; }
+.cmp-row.is-done { background: var(--good-bg); border-style: solid; border-color: transparent; }
+.signs { display: inline-flex; gap: 6px; }
+.sign { width: 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: 800 20px var(--f-body); cursor: pointer; }
+.sign.picked { background: var(--good); color: var(--card); border-color: var(--good); }
+.sign.wrong { border-color: var(--bad); color: var(--bad); }
+.sign:disabled { cursor: default; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* Карточки */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card.is-done { background: var(--good-bg); border-color: transparent; }
+.card .big { font-family: var(--f-display); font-size: 1.7rem; line-height: 1.1; }
+.eq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
+.num {
+  width: 3.4em; padding: 4px 6px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--paper);
+  color: var(--ink); font: 800 17px var(--f-body); text-align: center; font-variant-numeric: tabular-nums;
+}
+.num.one { width: 2.2em; }
+.num.bad { border-color: var(--bad); background: var(--bad-bg); }
+.num:disabled { border-color: transparent; background: transparent; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Равенства */
+.eq-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+.eq-item { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
+.eq-item.is-done { background: var(--good-bg); border-color: transparent; }
+.eq-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+/* Измерь */
+.ms-list { display: grid; gap: 14px; }
+.measure-svg { width: 100%; height: auto; display: block; user-select: none; -webkit-user-select: none; }
+.ms-txt { font-family: var(--f-body); font-weight: 800; }
+.ruler { cursor: grab; touch-action: none; }
+.ruler:active { cursor: grabbing; }
+.ruler:focus { outline: none; }
+.ruler:focus-visible .ruler-body { stroke: var(--tri); stroke-width: 4; stroke-opacity: 1; }
+.ruler-body { fill: var(--tape); stroke: var(--tape-ink); stroke-opacity: .35; }
+.ms-fields { display: grid; gap: 8px; }
+
+/* Строитель */
+.model-targets { display: flex; flex-wrap: wrap; gap: 6px; }
+.dot-btn { border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 4px 10px; font: 700 14px var(--f-body); cursor: pointer; min-width: 2.4em; }
+.dot-btn[aria-current="true"] { border-color: var(--tri); box-shadow: inset 0 0 0 1.5px var(--tri); }
+.dot-btn.ok { background: var(--good-bg); border-color: transparent; }
+.target { font-family: var(--f-display); font-size: 2.2rem; }
+.build {
+  min-height: 92px; border-radius: 12px; border: 1.5px dashed var(--line); padding: 12px;
+  display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; background: var(--paper);
+}
+.group { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; max-width: 100%; }
+.empty-note { color: var(--muted); font-weight: 600; align-self: center; }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.ctrl { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 8px; }
+.ctrl span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.pm { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: 800 20px var(--f-body); cursor: pointer; }
+.readout { font-weight: 700; color: var(--muted); }
+.readout b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.toast { font-weight: 800; color: var(--tri); min-height: 1.2em; }
+
+/* Слово */
+.slots { display: flex; gap: 8px; flex-wrap: wrap; }
+.slot { width: 44px; height: 52px; border-bottom: 3px solid var(--ink); display: grid; place-items: center; font-family: var(--f-display); font-size: 2rem; }
+.ribbons { display: flex; flex-wrap: wrap; gap: 10px; }
+.ribbon {
+  border: 0; cursor: pointer; padding: 10px 18px 10px 14px; font: 800 16px var(--f-body); color: var(--tape-ink);
+  background: var(--tape); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+}
+.scale-list { display: grid; gap: 6px; }
+.scale-row { display: grid; grid-template-columns: 2.2em 1fr; align-items: center; gap: 8px; }
+.scale-row b { font-family: var(--f-display); font-size: 1.5rem; text-align: center; }
+.scale-bar { height: 26px; background: var(--tape); border-radius: 4px; color: var(--tape-ink); font-weight: 800; font-size: 13px; padding-inline: 8px; display: flex; align-items: center; white-space: nowrap; min-width: 0; }
+
+/* Списки */
+.list { display: grid; gap: 10px; }
+.item { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.item.is-done { background: var(--good-bg); border-color: transparent; }
+.stmt { font-family: var(--f-display); font-size: 1.55rem; line-height: 1.15; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 7px 14px; font: 800 15px var(--f-body); cursor: pointer; font-variant-numeric: tabular-nums; }
+.opt.right { background: var(--good); border-color: var(--good); color: var(--card); }
+.opt.wrong { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+.opt:disabled { cursor: default; }
+.task-text { font-weight: 600; max-width: 65ch; }
+
+/* Загоны */
+.story { font-weight: 600; max-width: 65ch; }
+.pen-grid { display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 520px); border-radius: 10px; overflow: hidden; border: 2px solid var(--grassline); }
+.cell {
+  aspect-ratio: 1 / 1; border: 0; margin: 0; padding: 0; background: var(--grass); color: var(--ink);
+  font-size: clamp(17px, 5.4vw, 30px); line-height: 1; cursor: pointer; display: grid; place-items: center;
+  outline: 0.5px solid var(--grassline); outline-offset: -0.5px;
+}
+.cell.alt { background: var(--grass2); }
+.cell.in { background: var(--pen); }
+.cell.block { cursor: not-allowed; }
+.cell:disabled { cursor: default; opacity: 1; }
+.cell:focus-visible { outline: 3px solid var(--tri); outline-offset: -3px; }
+.pen-info { display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 700; }
+.pen-info b { font-variant-numeric: tabular-nums; }
+.fence-bar { width: min(100%, 520px); height: 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--paper); overflow: hidden; }
+.fence-fill { height: 100%; background: var(--fence); transition: width .3s ease; }
+.fence-fill.over { background: var(--bad); }
+.cell-scale { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; font-size: 14px; }
+.cell-scale i { display: inline-block; width: 26px; height: 26px; background: var(--grass); border: 2px solid var(--grassline); border-radius: 3px; }
+
+/* Кубик */
+.mode { display: flex; flex-wrap: wrap; gap: 8px; }
+.players { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.player { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.player.turn { border-color: var(--tri); box-shadow: inset 0 0 0 1.5px var(--tri); }
+.player h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.player h3 small { font-family: var(--f-body); font-size: 13px; font-weight: 700; color: var(--muted); }
+.mini-tape { height: 18px; border-radius: 4px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; }
+.mini-fill { height: 100%; background: var(--tape); transition: width .5s ease; }
+.dice-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.die { width: 76px; height: 76px; border-radius: 14px; border: 2px solid var(--ink); background: var(--card); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 10px; }
+.die i { width: 12px; height: 12px; border-radius: 50%; place-self: center; }
+.die i.on { background: var(--ink); }
+.die.blank { border-style: dashed; opacity: .6; }
+.dice-msg { font-weight: 700; min-height: 1.5em; }
+
+/* Шапка феи */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 14px 18px; align-items: center; background: var(--night); color: var(--night-ink); border-radius: 18px; padding: 18px; position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 22%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 38% 70%, #fff7 50%, transparent 51%), radial-gradient(1.5px 1.5px at 68% 18%, #fff9 50%, transparent 51%), radial-gradient(1px 1px at 86% 62%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 55% 40%, #fff6 50%, transparent 51%); pointer-events: none; }
+.hero > * { position: relative; }
+.hero h1 { color: var(--night-ink); }
+.hero .sub { color: #cdb8f2; }
+.hero-text { display: grid; gap: 6px; min-width: 0; }
+.hero-story { font-weight: 600; max-width: 62ch; color: var(--night-ink); }
+.crest { width: 92px; height: 92px; }
+.hud-row { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 520px) { .hero { grid-template-columns: 1fr; } .crest { width: 72px; height: 72px; } }
+
+/* Стол к чаепитию */
+.table-box { display: grid; gap: 8px; }
+.table-cloth { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; padding: 12px; border-radius: 14px; background: var(--card); border: 1.5px solid var(--line); }
+.treat { aspect-ratio: 1 / 1; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: var(--paper); border: 1.5px solid var(--line); }
+.treat.locked { border-style: dashed; color: var(--muted); font: 800 16px var(--f-body); }
+.treat.new { animation: pop .6s; }
+
+/* Своя игра */
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.board-cat { font: 700 14px var(--f-body); text-align: center; color: var(--muted); padding: 4px 2px; display: grid; place-items: end center; line-height: 1.2; }
+.tile { aspect-ratio: 4 / 3; border-radius: 12px; border: 0; cursor: pointer; background: var(--night); color: var(--tape); font: 700 clamp(17px, 4.5vw, 26px) var(--f-display); font-variant-numeric: tabular-nums; }
+.tile.won { background: var(--good-bg); color: var(--good); cursor: default; }
+.tile.lost { background: var(--bad-bg); color: var(--bad); }
+.score { font: 700 1.5rem var(--f-display); }
+.q-card { display: grid; gap: 12px; border-radius: 14px; padding: 18px; background: var(--night); color: var(--night-ink); }
+.q-card .q-meta { color: #cdb8f2; font-weight: 700; }
+.q-card .q-text { font: 700 1.5rem/1.25 var(--f-display); max-width: 40ch; }
+.q-card .opt { background: transparent; color: var(--night-ink); border-color: #6c5a96; }
+.q-card .opt.right { background: var(--good); border-color: var(--good); color: #fff; }
+.q-card .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.q-card .fb.ok { color: #7fe0ae; } .q-card .fb.no { color: #ffadc0; }
+
+/* Накрой стол */
+.pieces { display: flex; flex-wrap: wrap; gap: 10px; }
+.piece { border: 2px solid transparent; cursor: pointer; padding: 10px 18px 10px 14px; font: 800 16px var(--f-body); color: var(--tape-ink); background: var(--tape); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); opacity: .85; }
+.piece[aria-pressed="true"] { background: var(--tri); color: var(--card); opacity: 1; }
+.tea-sum { font-weight: 700; }
+.tea-sum b { font-variant-numeric: tabular-nums; }
+.tea-target { font: 700 1.6rem var(--f-display); }
+
+/* Аркада */
+.arc-q { font: 700 1.5rem/1.25 var(--f-display); }
+.arc-legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.leg { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; padding: 4px 10px 4px 5px; border-radius: 999px; background: var(--paper); border: 1.5px solid var(--line); font-variant-numeric: tabular-nums; }
+.leg i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-style: normal; color: #2a1748; font-size: 13px; }
+.leg.off { opacity: .45; text-decoration: line-through; }
+.arc-stage { position: relative; width: min(100%, 600px); border-radius: 14px; overflow: hidden; background: var(--night); }
+.arc-canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.arc-overlay { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 12px; padding: 16px; text-align: center; color: var(--night-ink); background: rgba(15, 10, 31, 0.62); font-weight: 700; }
+.arc-overlay p { max-width: 36ch; }
+.dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 50px); gap: 6px; }
+.dbtn { border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: 800 20px var(--f-body); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0 14px; min-height: 50px; }
+.dbtn:active { background: var(--paper); }
+.bet-top { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+
+/* Итог попытки */
+.over { display: grid; gap: 12px; justify-items: start; }
+.over p { max-width: 60ch; }
+.over b { font-variant-numeric: tabular-nums; }
+
+/* Шпаргалка, сохранение, пульт */
+details.cheat { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+details.cheat summary { cursor: pointer; font-weight: 800; }
+details.teacher { border-color: var(--tri); }
+.cheat-body { display: grid; gap: 12px; padding-top: 10px; }
+.cheat-body > p { max-width: 70ch; }
+.ladder { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-weight: 800; }
+.ladder span { display: inline-flex; gap: 6px; align-items: center; }
+.rules { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; max-width: 70ch; }
+.code-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.code { font: 800 18px var(--f-mono); letter-spacing: .06em; background: var(--paper); border: 1.5px dashed var(--line); border-radius: 8px; padding: 6px 10px; word-break: break-all; user-select: all; -webkit-user-select: all; min-width: 0; }
+.code-in { font: 700 16px var(--f-mono); text-transform: uppercase; padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); width: 17em; max-width: 100%; min-width: 0; }
+.t-grid { display: grid; gap: 14px; }
+.t-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.t-row > .t-label { font-weight: 800; min-width: 7em; }
+.t-sel { font: 700 16px var(--f-body); color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.t-sel.n { width: 5em; }
+.radio { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; cursor: pointer; }
+.radio input { accent-color: var(--tri); width: 18px; height: 18px; }
+.t-note { color: var(--muted); font-weight: 600; font-size: 14px; max-width: 70ch; }
+.t-now { font-weight: 800; min-width: 8.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.tlab { font: 700 11px var(--f-body); color: var(--muted); }
+.foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (max-width: 480px) {
+  .cmp-row { grid-template-columns: 1fr; text-align: center; }
+  .cmp-row .len:first-child { text-align: center; }
+  .signs { justify-content: center; }
+}
+
+/* ===== Сказочный комикс: фон в точку, толстые контуры, жёсткие тени, цветные плитки ===== */
+:root {
+  --edge: #2a1748; --dots: #e3d5f4;
+  --c-rose: #cf3f78; --c-violet: #7a3dc4; --c-teal: #0f7f7e; --c-gold: #f0c357; --c-sky: #2a72c4; --c-coral: #d4552f; --c-plum: #8a3490; --c-mint: #188c5f;
+  --f-fancy: "Lobster", "Georgia", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --edge: #050310; --dots: #261c44; --c-rose: #d84d84; --c-violet: #8a52d6; --c-teal: #13908e; --c-gold: #f2c95f; --c-sky: #3480d4; --c-coral: #dd6340; --c-plum: #9a42a0; --c-mint: #1f9c6b; }
+}
+:root[data-theme="dark"] { --edge: #050310; --dots: #261c44; --c-rose: #d84d84; --c-violet: #8a52d6; --c-teal: #13908e; --c-gold: #f2c95f; --c-sky: #3480d4; --c-coral: #dd6340; --c-plum: #9a42a0; --c-mint: #1f9c6b; }
+body { background-image: radial-gradient(var(--dots) 1.5px, transparent 1.7px); background-size: 18px 18px; font-weight: 600; }
+h1, h2 { font-family: var(--f-fancy); font-weight: 400; letter-spacing: .01em; }
+.hero { border: 3px solid var(--edge); box-shadow: 6px 6px 0 var(--edge); border-radius: 22px; }
+.hero h1 { font-size: clamp(2.7rem, 8.5vw, 4rem); text-shadow: 3px 3px 0 var(--c-violet); }
+.panel { border: 3px solid var(--edge); box-shadow: 6px 6px 0 var(--edge); border-radius: 22px; }
+.panel-head h2 { color: var(--tri); font-size: 2.3rem; }
+.card, .item, .eq-item, .player, details.cheat, .table-cloth, .cmp-row { border: 2.5px solid var(--edge); border-style: solid; box-shadow: 3px 3px 0 var(--edge); border-radius: 16px; }
+.card.is-done, .item.is-done, .eq-item.is-done, .cmp-row.is-done { border-color: var(--good); box-shadow: 3px 3px 0 var(--good); }
+details.teacher { border-color: var(--c-violet); box-shadow: 3px 3px 0 var(--c-violet); }
+.btn { border: 3px solid var(--edge); box-shadow: 3px 3px 0 var(--edge); border-radius: 12px; transition: transform .08s, box-shadow .08s; }
+.btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--edge); }
+.btn.ghost { background: var(--card); }
+.num, .t-sel { border: 2.5px solid var(--edge); }
+.sign, .pm, .dbtn, .dot-btn, .opt { border: 2.5px solid var(--edge); box-shadow: 2px 2px 0 var(--edge); }
+.sign:active:not(:disabled), .pm:active, .dbtn:active, .opt:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--edge); }
+.dot-btn[aria-current="true"] { background: var(--c-gold); color: #2a1748; box-shadow: 2px 2px 0 var(--edge); }
+.tape { border: 3px solid var(--edge); box-shadow: 3px 3px 0 var(--edge); }
+.timer { border: 2.5px solid var(--edge); box-shadow: 2px 2px 0 var(--edge); }
+.timer.low { animation: pulse .5s infinite alternate; }
+@keyframes pulse { to { transform: scale(1.07); } }
+.treat:not(.locked) { border: 2.5px solid var(--edge); background: var(--card); box-shadow: 2px 2px 0 var(--edge); }
+.ribbon, .piece { filter: drop-shadow(2px 2px 0 var(--edge)); }
+.pen-grid { border: 3px solid var(--edge); box-shadow: 4px 4px 0 var(--edge); }
+.arc-stage { border: 3px solid var(--edge); box-shadow: 5px 5px 0 var(--edge); }
+.hud-row { gap: 10px; align-items: center; }
+.btn.sm { box-shadow: 2px 2px 0 var(--edge); }
+
+/* Плитки-комнаты вместо вкладок */
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wtile { position: relative; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; min-width: 0; padding: 12px 12px 10px; border: 3px solid var(--edge); border-radius: 16px; box-shadow: 4px 4px 0 var(--edge); color: #fff; cursor: pointer; transition: transform .1s; }
+.wtile:hover { transform: translateY(-2px); }
+.wtile[aria-selected="true"] { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge); outline: 3px solid var(--c-gold); outline-offset: 3px; }
+.wico { font-size: 28px; line-height: 1; }
+.wtile b { font: 800 16px/1.15 var(--f-body); }
+.wtile small { font: 700 12.5px/1.25 var(--f-body); opacity: .92; }
+.wcnt { position: absolute; top: 8px; right: 8px; font: 800 12px var(--f-body); background: rgba(255, 255, 255, .25); border-radius: 999px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
+.wtile.complete .wcnt { background: var(--c-gold); color: #2a1748; }
+.wtile.complete .wcnt::before { content: "✓ "; }
+.c-rose { background: var(--c-rose); } .c-violet { background: var(--c-violet); } .c-teal { background: var(--c-teal); } .c-sky { background: var(--c-sky); }
+.c-coral { background: var(--c-coral); } .c-plum { background: var(--c-plum); } .c-mint { background: var(--c-mint); }
+.c-gold { background: var(--c-gold); color: #2a1748; } .c-gold .wcnt { background: rgba(42, 23, 72, .14); }
+@media (max-width: 420px) { .wtile small { display: none; } .wtile b { font-size: 14.5px; } }
+
+/* Цветные плитки ответов */
+.q-card { border: 3px solid var(--edge); box-shadow: 6px 6px 0 var(--edge); }
+.q-card .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.q-card .opt { color: #fff; border: 3px solid var(--edge); font-size: 20px; font-weight: 900; padding: 14px 12px; box-shadow: 0 5px 0 var(--edge); text-align: left; }
+.q-card .opt:nth-child(1) { background: var(--c-rose); } .q-card .opt:nth-child(2) { background: var(--c-teal); }
+.q-card .opt:nth-child(3) { background: var(--c-coral); } .q-card .opt:nth-child(4) { background: var(--c-sky); }
+.q-card .opt:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--edge); }
+.q-card .opt.right { background: var(--good); outline: 4px solid var(--c-gold); outline-offset: 2px; }
+.q-card .opt.wrong { background: var(--bad-bg); color: var(--bad); }
+.q-card .opt:disabled:not(.right):not(.wrong) { opacity: .35; }
+.board-cat { background: var(--c-plum); color: #fff; border: 3px solid var(--edge); border-radius: 12px; padding: 8px 4px; font-weight: 800; place-items: center; min-height: 56px; }
+.tile { background: var(--c-violet); color: var(--c-gold); border: 3px solid var(--edge); box-shadow: 3px 3px 0 var(--edge); font-family: var(--f-fancy); font-size: clamp(20px, 5vw, 30px); text-shadow: 2px 2px 0 var(--edge); }
+.tile.won, .tile.lost { text-shadow: none; }
+.score, .arc-q { font-family: var(--f-fancy); font-weight: 400; color: var(--tri); }
+
+/* Всплывающее «Верно!» */
+.shout { position: fixed; left: 50%; top: 42%; z-index: 50; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; font: 400 clamp(36px, 9vw, 64px) var(--f-fancy); color: var(--c-gold); text-shadow: 3px 3px 0 var(--edge), -1px -1px 0 var(--edge); white-space: nowrap; }
+.shout.go { animation: shout 1.15s ease-out forwards; }
+@keyframes shout { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5) rotate(-6deg); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(2deg); } 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -64%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+<div class="wrap" id="app"></div>
+<script type="application/json" id="mq-cfg">{"lives":0,"timer":"off","minutes":10}</script>
+<script type="application/json" id="mq-progress">null</script>
+<script id="mq-main">
+(function () {
+  'use strict';
+  var HEAD_BITS = '<title>Лунное чаепитие</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Philosopher:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap">';
+  var RESET_FALLBACK = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+
+  /* ---------- Настройки учителя (записаны в саму страницу) ---------- */
+  function clampInt(v, lo, hi, def) { v = parseInt(v, 10); return isNaN(v) ? def : Math.max(lo, Math.min(hi, v)); }
+  function normCfg(c) {
+    c = c || {};
+    return {
+      lives: clampInt(c.lives, 0, 20, 0),
+      timer: ['off', 'up', 'down'].indexOf(c.timer) >= 0 ? c.timer : 'off',
+      minutes: clampInt(c.minutes, 1, 60, 10),
+      scope: c.scope === 'task' ? 'task' : 'attempt',
+      secs: clampInt(c.secs, 10, 600, 60)
+    };
+  }
+  function sigOf(c) { return [c.lives, c.timer, c.minutes, c.scope, c.secs].join('|'); }
+  var PAGE_CFG = (document.getElementById('mq-cfg').textContent || '').trim();
+  var CFG = normCfg(null);
+  try { CFG = normCfg(JSON.parse(PAGE_CFG || '{}')); } catch (e) {}
+  var SIG = sigOf(CFG);
+
+  /* ---------- Разметка ---------- */
+  document.getElementById('app').innerHTML =
+    '<header class="hero"><svg class="crest" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" class="s-tape" stroke-opacity=".45" stroke-width="2"/>' +
+    '<path d="M58 16 A34 34 0 1 0 58 84 A44 44 0 0 1 58 16 Z" class="f-tape"/>' +
+    '<path d="M52 56h26v5a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z" class="f-nightink"/><path d="M78 59h3a4.5 4.5 0 0 1 0 9h-3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="50" y="72" width="30" height="3" rx="1.5" class="f-nightink"/>' +
+    '<path d="M60 47c2-3-2-5 0-8M68 47c2-3-2-5 0-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
+    '<path d="M76 22l1.6 3.4 3.4 1.6-3.4 1.6L76 32l-1.6-3.4-3.4-1.6 3.4-1.6z M84 38l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" class="f-tape"/></svg>' +
+    '<div class="hero-text"><h1>Лунное чаепитие</h1><p class="sub">Метр, дециметр, сантиметр · 2 класс · по учебнику Петерсон</p>' +
+    '<p class="hero-story">Полуночная фея устраивает чаепитие в Лунном саду. Но проказник-бесёнок перепутал все мерки! Помоги фее: за каждое решённое задание на стол ставится угощение.</p></div></header>' +
+    '<div class="hud-row"><div class="hud" id="hud" hidden></div><button class="btn ghost sm" id="sndBtn" aria-pressed="true">🔔 Звук включён</button></div>' +
+    '<section class="tape-box" aria-label="Прогресс"><div class="tape-label"><span>Лента для праздничного торта: каждое задание удлиняет её. Цель — целый метр.</span><b id="tapeText"></b></div>' +
+    '<div class="tape-wrap"><div class="tape" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="tape"><div class="tape-rest" id="tapeRest"></div></div><div class="tape-nums" id="tapeNums"></div></div></section>' +
+    '<section class="table-box" aria-label="Стол к чаепитию"><div class="tape-label"><span>Стол к чаепитию</span><b id="tableText"></b></div><div class="table-cloth" id="tableCloth"></div></section>' +
+    '<details class="cheat"><summary>Шпаргалка: как переводить мерки</summary><div class="cheat-body"><div class="ladder" id="ladder"></div><ol class="rules">' +
+    '<li><b>В 1 м — 10 дм, в 1 дм — 10 см.</b> Поэтому 4 м = 40 дм = 400 см, как 4 сотни = 40 десятков = 400 единиц.</li>' +
+    '<li><b>Из мелкой в крупную — собираем десятками.</b> 130 см = 1 м 3 дм.</li>' +
+    '<li><b>Пустой разряд — это ноль.</b> 1 м 2 см = 102 см, а не 12 см.</li>' +
+    '<li><b>Сравнивать и считать — только в одной мерке.</b> 3 м и 3 см: 300 см больше 3 см.</li>' +
+    '<li><b>Периметр — длина всего забора вокруг фигуры.</b> Сложи длины всех сторон.</li></ol></div></details>' +
+    '<details class="cheat teacher" id="teacher" hidden><summary>Пульт учителя</summary><div class="cheat-body" id="teacherBody"></div></details>' +
+    '<nav class="tabs" role="tablist" id="tabs" aria-label="Игры"></nav>' +
+    '<section class="panel" id="panel" role="tabpanel"></section>' +
+    '<div class="foot" id="foot"></div>';
+
+  var hud = document.getElementById('hud');
+  var tabsEl = document.getElementById('tabs');
+  var panel = document.getElementById('panel');
+
+  /* ---------- Общие помощники ---------- */
+  function parse(s) {
+    var t = 0, re = /(\d+)\s*(дм|см|м)/g, m;
+    while ((m = re.exec(s))) { var n = +m[1]; t += m[2] === 'м' ? n * 100 : m[2] === 'дм' ? n * 10 : n; }
+    return t;
+  }
+  function fmt(c) {
+    var m = Math.floor(c / 100), d = Math.floor((c % 100) / 10), s = c % 10, p = [];
+    if (m) p.push(m + ' м'); if (d) p.push(d + ' дм'); if (s) p.push(s + ' см');
+    return p.length ? p.join(' ') : '0 см';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fig(t) {
+    if (t === 'm') return '<svg width="28" height="25" viewBox="0 0 28 25" aria-hidden="true"><path d="M14 1 L27 24 H1 Z" class="f-tri"/></svg>';
+    if (t === 'd') return '<svg width="15" height="13" viewBox="0 0 15 13" aria-hidden="true"><path d="M7.5 1 L14 12 H1 Z" class="f-tri"/></svg>';
+    return '<svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.6" class="f-ink"/></svg>';
+  }
+  function mmss(ms) { var s = Math.floor(ms / 1000), m = Math.floor(s / 60); s = s % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  function head(title, text) { return '<div class="panel-head"><h2>' + title + '</h2><p>' + text + '</p></div>'; }
+
+  /* ---------- Звуки и «Верно!» ---------- */
+  var actx = null;
+  function sfx(kind) {
+    if (S.ui && S.ui.sound === false) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var seq = { ok: [659, 784, 1047], bad: [330, 247], win: [523, 659, 784, 1047, 1319] }[kind] || [440];
+      seq.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.1;
+        o.type = kind === 'bad' ? 'sine' : 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.26);
+      });
+    } catch (e) {}
+  }
+  var shoutEl = null;
+  function shout(text) {
+    if (!shoutEl) { shoutEl = document.createElement('div'); shoutEl.className = 'shout'; shoutEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(shoutEl); }
+    shoutEl.textContent = text; shoutEl.classList.remove('go'); void shoutEl.offsetWidth; shoutEl.classList.add('go');
+  }
+  var CHEERS = ['✨ Верно! ✨', '✨ Волшебно! ✨', '✨ Чудесно! ✨', '✨ Ура! ✨'];
+  function celebrate() { shout(CHEERS[Math.floor(Math.random() * CHEERS.length)]); sfx('ok'); }
+
+  /* ---------- Данные заданий ---------- */
+  var CMP = [['85 см', '1 м'], ['1 м', '9 дм'], ['1 м 4 дм', '14 дм'], ['12 дм', '2 м'], ['8 дм 2 см', '28 см'],
+    ['4 м 2 см', '42 дм'], ['105 см', '1 м 5 дм'], ['2 м', '199 см'], ['7 м 1 дм', '701 см'], ['4 дм 5 см', '45 см']];
+  var EQ = [
+    ['1 м − 26 см', 74, 'см', '100 см − 26 см'],
+    ['2 м + 9 дм', 29, 'дм', '20 дм + 9 дм'],
+    ['28 дм − 64 см', 216, 'см', '280 см − 64 см'],
+    ['37 см + 4 дм + 1 м', 177, 'см', '37 см + 40 см + 100 см'],
+    ['2 м 8 см − 9 дм', 118, 'см', '208 см − 90 см'],
+    ['1 м + 15 дм + 32 см', 282, 'см', '100 см + 150 см + 32 см'],
+    ['7 м − 49 дм', 21, 'дм', '70 дм − 49 дм'],
+    ['61 см + 2 дм', 81, 'см', '61 см + 20 см'],
+    ['1 м 1 дм 3 см − 41 см', 72, 'см', '113 см − 41 см'],
+    ['68 см + 2 м', 268, 'см', '68 см + 200 см'],
+    ['12 дм − 1 м 5 см', 15, 'см', '120 см − 105 см'],
+    ['1 м 3 дм + 27 см', 157, 'см', '130 см + 27 см']
+  ];
+  var U = 44; /* 1 см на экранной линейке */
+  var MS = [
+    [['A', 'B', 13, 90], ['C', 'D', 17, 40]],
+    [['M', 'N', 10, 150], ['K', 'P', 15, 60]],
+    [['E', 'F', 19, 40], ['X', 'Y', 11, 120]],
+    [['O', 'T', 18, 70], ['R', 'S', 12, 130]]
+  ];
+  var CIPH = [
+    { show: '4 м 2 дм 6 см', cm: 426, forms: [['см'], ['дм', 'см'], ['м', 'см']] },
+    { show: '207 см', cm: 207, forms: [['м', 'дм', 'см'], ['дм', 'см']] },
+    { show: '5 м 3 дм', cm: 530, forms: [['дм'], ['см'], ['м', 'см']] },
+    { show: '608 см', cm: 608, forms: [['м', 'дм', 'см'], ['дм', 'см']] },
+    { show: '31 дм 5 см', cm: 315, forms: [['м', 'дм', 'см'], ['см']] }
+  ];
+  var MOD = ['2 м 3 дм 5 см', '305 см', '3 м 8 дм', '46 см', '57 дм'];
+  var WORDS = [
+    { w: 'ФЕЯ', r: [['Я', '1 м 1 дм 4 см'], ['Ф', '99 см'], ['Е', '11 дм']] },
+    { w: 'КОРОНА', r: [['Н', '107 см'], ['К', '9 дм'], ['Р', '1 м'], ['А', '1 м 1 дм 2 см'], ['О', '95 см'], ['О', '1 м 3 см']] }
+  ];
+  var STARS = [
+    { p: ['#', ' м 4 дм + 2 м ', '#', ' дм = 5 м 9 дм'], a: [3, 5] },
+    { p: ['7 м ', '#', ' дм − ', '#', ' м 3 дм = 4 м 5 дм'], a: [8, 3] },
+    { p: ['#', ' дм 6 см + 3 дм ', '#', ' см = 8 дм 9 см'], a: [5, 3] },
+    { p: ['1 м − ', '#', ' дм = 6 дм'], a: [4] }
+  ];
+  var NEZ = [
+    ['4 м 4 дм = 44 см', false, '4 м 4 дм = 440 см'], ['2 м 3 см = 203 см', true], ['5 дм + 5 см = 10 см', false, '5 дм + 5 см = 55 см'],
+    ['6 м − 2 дм = 5 м 8 дм', true], ['4 м 9 см = 49 см', false, '4 м 9 см = 409 см'], ['3 м 5 дм = 35 дм', true],
+    ['9 м 5 дм − 3 дм = 6 м 5 дм', false, '9 м 5 дм − 3 дм = 9 м 2 дм'], ['6 дм + 7 дм 9 см = 1 м 3 дм 9 см', true]
+  ];
+  var TASKS = [
+    { t: 'Чтобы украсить беседку, фее нужно 5 м гирлянды. У неё есть гирлянда 2 м 4 дм и ещё одна 1 м 9 дм. Сколько гирлянды не хватает?', o: ['1 м 7 дм', '7 дм', '4 м 3 дм', '3 дм'], a: 1, h: 'Сначала сложи две гирлянды, потом вычти из 5 м.' },
+    { t: 'Совёнок Луня перелетел через пруд 5 дм 4 см, а мотылёк — на 33 см больше. Сколько пролетел мотылёк?', o: ['21 см', '87 см', '77 см', '8 м 7 см'], a: 1, h: '5 дм 4 см = 54 см. Мотылёк пролетел больше — значит, прибавляем.' },
+    { t: 'Улитка ползёт к чашке с мёдом, до которой 1 м. За первый час она проползла 3 дм, за второй — 35 см. Сколько ей осталось?', o: ['35 см', '62 см', '65 см', '45 см'], a: 0, h: '3 дм = 30 см. Из 100 см вычти обе части пути.' },
+    { t: 'Фея отрезала от ленты 4 дм на бантик, и у неё осталось 5 дм 3 см. Какой длины была лента?', o: ['13 см', '93 см', '57 см', '9 м 3 см'], a: 1, h: '4 дм = 40 см, 5 дм 3 см = 53 см. Вся лента — это отрезанный кусок и остаток вместе.' },
+    { t: 'Фея купила 10 м кружева. На скатерть ушло 3 м, на шторы — 4 м 5 дм. Сколько кружева осталось?', o: ['3 м 5 дм', '2 м 5 дм', '7 м 5 дм', '2 м 5 см'], a: 1, h: 'Сначала найди, сколько кружева ушло всего.' },
+    { t: 'Улитка проползла утром 3 м 6 дм, а вечером ещё 2 м 7 дм. Какой путь она проползла за день?', o: ['5 м 3 дм', '6 м 3 дм', '6 м 3 см', '9 дм'], a: 1, h: 'Складывай метры с метрами, дециметры с дециметрами: 6 дм + 7 дм = 13 дм = 1 м 3 дм.' },
+    { t: 'Совёнок вычел задуманную длину из 2 м и получил 1 м 4 дм. Какую длину задумал совёнок?', o: ['6 дм', '3 м 4 дм', '1 м 6 дм', '6 см'], a: 0, h: '2 м = 20 дм, 1 м 4 дм = 14 дм.' },
+    { t: 'Высота стола 9 дм 2 см. На стол поставили чайник высотой 2 дм 9 см. Какая высота стола с чайником?', o: ['1 м 2 дм 1 см', '63 см', '1 м 1 дм 1 см', '2 м 1 см'], a: 0, h: '9 дм 2 см = 92 см, 2 дм 9 см = 29 см. Сложи и переведи в метры, дециметры и сантиметры.' }
+  ];
+  var PEN_E = { S: '🌷', W: '🐛', R: '🪨', P: '🦄', H: '🦋', F: '🕷️' };
+  var PEN_N = { S: 'тюльпан', W: 'гусеница', R: 'камень', P: 'единорог', H: 'бабочка', F: 'паук' };
+  var PENS = [
+    { t: 'Первая клумба', s: 'Два тюльпана растут рядом. Огороди клумбу. У феи 6 м ограды.', u: 'м', b: 6,
+      g: ['........', '........', '..SS....', '........', '........', '........'] },
+    { t: 'Уголок', s: 'Три тюльпана выросли уголком. У феи 8 м ограды. Хватит?', u: 'м', b: 8,
+      g: ['........', '..S.....', '..SS....', '........', '........', '........'] },
+    { t: 'Сколько ограды?', s: 'Совёнок уже огородил клумбу. Посчитай, сколько метров ограды ушло. Это и есть периметр.', u: 'м', ask: true,
+      g: ['........', '........', '..SS....', '...S....', '........', '........'], pre: ['1,2', '2,2', '3,2', '4,2', '5,2', '3,3', '3,4', '3,5'] },
+    { t: 'Гусеница рядом!', s: 'Между тюльпанами ползёт гусеница. Огороди три тюльпана так, чтобы гусеница осталась снаружи. У феи 12 м ограды.', u: 'м', b: 12,
+      g: ['........', '.S.S....', '..W.....', '.S......', '........', '........'] },
+    { t: 'Ровно 10 метров', s: 'Для единорога нужен загончик, на который уйдёт ровно 10 м ограды — ни больше, ни меньше. Форму выбирай сама.', u: 'м', b: 10, exact: true,
+      g: ['........', '........', '...P....', '........', '........', '........'] },
+    { t: 'Домик для бабочек', s: 'Теперь сторона клетки — 1 дм. Огороди трёх бабочек, а пауки пусть останутся снаружи. Ограды 1 м 2 дм.', u: 'дм', b: 12,
+      g: ['........', '..H.H...', '........', '..FHF...', '........', '........'] },
+    { t: 'Камни на пути', s: 'Внизу лежат камни, на них ограду не поставить. Огороди четыре тюльпана. У феи 16 м ограды.', u: 'м', b: 16,
+      g: ['........', '.S..S...', '......W.', '.SRRS...', '........', '........'] },
+    { t: 'Сколько дециметров?', s: 'Домик для бабочек уже готов. Сторона клетки — 1 дм. Сколько ограды ушло? Запиши в дециметрах, а потом в метрах и дециметрах.', u: 'дм', ask: true,
+      g: ['........', '.HH.H...', '.H......', '.H......', '........', '........'], pre: ['1,1', '2,1', '3,1', '4,1', '5,1', '1,2', '1,3', '1,4', '1,5'] }
+  ];
+  var TEA = [
+    { t: 'Скатерть', e: '🫖', s: 'Для скатерти нужна кружевная кайма длиной ровно 1 м 2 дм 8 см. Выбери кусочки кружева, которые вместе дают ровно столько.', target: 128, p: ['4 дм', '36 см', '9 дм', '5 дм 2 см', '43 см'] },
+    { t: 'Гирлянда', e: '🕯️', s: 'Над столом нужна гирлянда длиной ровно 2 м 1 дм 4 см. Собери её из кусочков.', target: 214, p: ['1 м 4 дм 8 см', '9 дм', '66 см', '1 м 2 дм 4 см', '59 см'] },
+    { t: 'Лента для торта', e: '🍰', s: 'Торт нужно обвязать лентой длиной ровно 9 дм 8 см.', target: 98, p: ['6 дм', '7 дм 6 см', '39 см', '7 дм 1 см', '22 см'] },
+    { t: 'Дорожка для гостей', e: '🌸', s: 'От калитки до стола постелим дорожку длиной ровно 3 м 1 дм.', target: 310, p: ['1 м 7 дм', '14 дм', '1 м 2 дм 3 см', '1 м 15 см', '2 м'] },
+    { t: 'Полка для чашек', e: '☕', s: 'Полку для чашек украсим лентой длиной ровно 1 м. Тут понадобятся три кусочка.', target: 100, p: ['25 см', '4 дм', '35 см', '3 дм', '55 см'] },
+    { t: 'Бант для короны', e: '🎀', s: 'Для короны феи нужен бант из ленты длиной ровно 1 м 1 см. Не забудь про ноль!', target: 101, p: ['6 дм 3 см', '38 см', '5 дм', '51 см', '1 дм 1 см'] }
+  ];
+  var BOARD_CATS = ['Переводи мерки', 'Сравни', 'Чаепитие', 'Периметр'];
+  var BOARD = [
+    ['9 м = … дм', ['90 дм', '900 дм', '9 дм', '10 дм'], 0, '9 м = 900 см = 90 дм, как 9 сотен = 90 десятков.'],
+    ['6 дм 7 см = … см', ['13 см', '67 см', '607 см', '670 см'], 1, '6 дм = 60 см, 60 см + 7 см = 67 см.'],
+    ['6 м 9 см = … см', ['69 см', '690 см', '609 см', '6009 см'], 2, '6 м = 600 см, 600 см + 9 см = 609 см. Дециметров нет — ставим ноль.'],
+    ['460 см = …', ['46 м', '4 дм 6 см', '4 м 60 дм', '4 м 6 дм'], 3, '460 см = 4 м 60 см = 4 м 6 дм.'],
+    ['Что длиннее: 6 дм или 58 см?', ['6 дм', '58 см', 'Они равны'], 0, '6 дм = 60 см, а 60 см больше 58 см.'],
+    ['8 дм … 80 см', ['>', '<', '='], 2, '8 дм = 80 см.'],
+    ['2 м 6 см … 26 дм', ['>', '<', '='], 1, '2 м 6 см = 206 см, а 26 дм = 260 см.'],
+    ['Какая лента самая длинная?', ['115 см', '1 м 2 дм', '1 м 9 см', '11 дм'], 1, '1 м 2 дм = 120 см — это больше 115, 109 и 110 см.'],
+    ['Скатерть длиной 1 м, а стол — 9 дм. На сколько скатерть длиннее стола?', ['1 см', '8 дм', '1 дм', '91 см'], 2, '10 дм − 9 дм = 1 дм.'],
+    ['Фея связала шарф длиной 45 см, а потом ещё 3 дм. Какой длины шарф?', ['48 см', '78 см', '75 см', '15 см'], 2, '3 дм = 30 см, 45 см + 30 см = 75 см.'],
+    ['Торт высотой 2 дм 5 см поставили на подставку высотой 15 см. Какая высота вместе?', ['4 дм', '3 дм', '4 см', '40 дм'], 0, '25 см + 15 см = 40 см = 4 дм.'],
+    ['Гирлянда была длиной 2 м. От неё отрезали 1 м 3 дм. Сколько осталось?', ['1 м 7 дм', '3 дм', '7 см', '7 дм'], 3, '20 дм − 13 дм = 7 дм.'],
+    ['Квадратная салфетка со стороной 1 дм. Какой у неё периметр?', ['1 дм', '4 дм', '2 дм', '4 см'], 1, '1 дм + 1 дм + 1 дм + 1 дм = 4 дм.'],
+    ['У подноса стороны 3 дм и 2 дм. Какой у него периметр?', ['5 дм', '6 дм', '10 дм', '12 дм'], 2, '3 дм + 2 дм + 3 дм + 2 дм = 10 дм.'],
+    ['Квадратная клумба со стороной 2 м. Сколько метров ограды нужно?', ['4 м', '8 м', '6 м', '2 м'], 1, '2 м + 2 м + 2 м + 2 м = 8 м.'],
+    ['Стол длиной 1 м и шириной 6 дм. Сколько кружева нужно, чтобы обшить весь край?', ['1 м 6 дм', '2 м 6 дм', '3 м 2 дм', '7 дм'], 2, '10 дм + 6 дм + 10 дм + 6 дм = 32 дм = 3 м 2 дм.']
+  ];
+  var TREATS = [['🫖', 'чайник'], ['☕', 'чашка'], ['🍰', 'торт'], ['🧁', 'пирожное'], ['🍪', 'печенье'], ['🍓', 'клубника'], ['🍯', 'мёд'], ['🥐', 'круассан'], ['🕯️', 'свеча'], ['🌸', 'цветы'], ['🦋', 'бабочка'], ['🌙', 'лунный пряник']];
+  /* ---------- Аркада: общий банк вопросов ---------- */
+  var QB = [
+    { q: '1 м = … дм', o: ['10', '100', '1', '1000'], e: '1 м = 10 дм.' },
+    { q: '1 дм = … см', o: ['10', '100', '1', '5'], e: '1 дм = 10 см.' },
+    { q: '1 м = … см', o: ['100', '10', '1000', '50'], e: '1 м = 100 см.' },
+    { q: '3 дм 4 см = … см', o: ['34', '304', '7', '340'], e: '30 см + 4 см = 34 см.' },
+    { q: '2 м 5 см = … см', o: ['205', '25', '250', '2005'], e: '200 см + 5 см = 205 см. Дециметров нет — ставим ноль.' },
+    { q: '60 см = … дм', o: ['6', '60', '600', '16'], e: '10 см = 1 дм, поэтому 60 см = 6 дм.' },
+    { q: '1 м − 30 см = … см', o: ['70', '97', '30', '130'], e: '100 см − 30 см = 70 см.' },
+    { q: '45 см + 5 дм = … см', o: ['95', '50', '455', '10'], e: '45 см + 50 см = 95 см.' },
+    { q: '14 дм − 1 м = … дм', o: ['4', '13', '24', '1'], e: '14 дм − 10 дм = 4 дм.' },
+    { q: '2 м − 1 м 4 см = … см', o: ['96', '104', '106', '94'], e: '200 см − 104 см = 96 см.' },
+    { q: 'Периметр треугольника 5 дм. Две стороны 23 см и 24 см. Какая третья?', o: ['3 см', '47 см', '13 см', '7 см'], e: '5 дм = 50 см. 50 см − 23 см − 24 см = 3 см.' },
+    { q: 'Какая лента короче всех?', o: ['1 м 8 см', '122 см', '33 дм', '131 см'], e: '1 м 8 см = 108 см — это меньше 122, 131 и 330 см.' },
+    { q: '250 см = …', o: ['2 м 5 дм', '25 м', '2 дм 5 см', '5 м 2 дм'], e: '250 см = 2 м 50 см = 2 м 5 дм.' },
+    { q: '8 дм + 6 см = … см', o: ['86', '14', '806', '860'], e: '8 дм = 80 см, 80 см + 6 см = 86 см.' },
+    { q: '4 м + 8 см = … см', o: ['408', '48', '480', '12'], e: '400 см + 8 см = 408 см. Дециметров нет — ставим ноль.' },
+    { q: 'Стороны прямоугольника 7 дм и 4 дм. Какой периметр?', o: ['2 м 2 дм', '11 дм', '18 дм', '2 м 2 см'], e: '7 дм + 4 дм + 7 дм + 4 дм = 22 дм = 2 м 2 дм.' }
+  ];
+  var MAZE_Q = [0, 1, 3, 5, 6, 9, 13, 14], PLANE_Q = [2, 4, 7, 8, 10, 11, 12, 15], BET_Q = [0, 3, 4, 6, 10, 11, 13, 15];
+  var GAMES = [
+    { id: 'cmp', name: 'Чья лента длиннее', n: CMP.length, i: '🎀', c: 'rose', sub: 'Сравни длины' },
+    { id: 'eq', name: 'Волшебные равенства', n: EQ.length, i: '🧪', c: 'violet', sub: 'Сложи и вычти мерки' },
+    { id: 'measure', name: 'Волшебные палочки', n: MS.length, i: '🪄', c: 'teal', sub: 'Измерь линейкой' },
+    { id: 'cipher', name: 'Свитки заклинаний', n: CIPH.length, i: '📜', c: 'gold', sub: 'Одна длина — разные записи' },
+    { id: 'model', name: 'Хрустальная башня', n: MOD.length, i: '💎', c: 'sky', sub: 'Собери из кристаллов' },
+    { id: 'word', name: 'Ленты для платья', n: WORDS.length, i: '👗', c: 'coral', sub: 'Ленточки по порядку' },
+    { id: 'stars', name: 'Звёздная пыль', n: STARS.length, i: '⭐', c: 'plum', sub: 'Найди спрятанные цифры' },
+    { id: 'nez', name: 'Проделки бесёнка', n: NEZ.length, i: '😈', c: 'mint', sub: 'Найди ошибки' },
+    { id: 'tasks', name: 'Задачи', n: TASKS.length, i: '📖', c: 'sky', sub: 'Истории про чаепитие' },
+    { id: 'pens', name: 'Лунный сад', n: PENS.length, i: '🌷', c: 'mint', sub: 'Периметр клумб' },
+    { id: 'tea', name: 'Накрой стол', n: TEA.length, i: '🫖', c: 'rose', sub: 'Набери ровно нужную длину' },
+    { id: 'board', name: 'Своя игра', n: BOARD.length, i: '🏆', c: 'violet', sub: 'Табло с вопросами' },
+    { id: 'maze', name: 'Погоня в лабиринте', n: MAZE_Q.length, i: '🦇', c: 'plum', sub: 'Беги к верному ответу' },
+    { id: 'plane', name: 'Полёт совёнка', n: PLANE_Q.length, i: '🦉', c: 'teal', sub: 'Лети к нужному облаку' },
+    { id: 'bet', name: 'Викторина со ставками', n: BET_Q.length, i: '💫', c: 'coral', sub: 'Ставь звёзды на ответ' },
+    { id: 'dice', name: 'Ровно метр', n: 1, i: '🎲', c: 'gold', sub: 'Игра с кубиком' }
+  ];
+  var TOTAL = GAMES.reduce(function (a, g) { return a + g.n; }, 0);
+  var ALLKEYS = [];
+  GAMES.forEach(function (g) { for (var i = 0; i < g.n; i++) ALLKEYS.push(g.id + '-' + i); });
+  function hasGame(id) { return GAMES.some(function (g) { return g.id === id; }); }
+
+  /* ---------- Состояние и сохранение ---------- */
+  var EMB = null;
+  try { EMB = JSON.parse(document.getElementById('mq-progress').textContent || 'null'); } catch (e) {}
+  if (!EMB || typeof EMB !== 'object') EMB = null;
+  var FILE_BASE = 'lunnoe-chaepitie';
+  var KEY = 'luna-tea-v1' + (EMB && /^[a-z0-9]{4,16}$/.test(EMB.pid || '') ? '-' + EMB.pid : '');
+  function freshAtt() { return { lives: CFG.lives, ms: 0, taskMs: 0, over: null, got: 0, sig: SIG }; }
+  var S = { solved: {}, tab: 'cmp', ui: {}, att: null, upd: 0, base: 0 };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      if (saved.solved && typeof saved.solved === 'object') S.solved = saved.solved;
+      if (hasGame(saved.tab)) S.tab = saved.tab;
+      if (saved.ui && typeof saved.ui === 'object') S.ui = saved.ui;
+      if (saved.att && typeof saved.att === 'object') S.att = saved.att;
+      S.upd = +saved.upd || 0;
+      S.base = +saved.base || 0;
+      if (saved.cfgLocal && typeof saved.cfgLocal === 'object') S.cfgLocal = saved.cfgLocal;
+    }
+  } catch (e) {}
+  if (S.cfgLocal && S.cfgLocal.base === PAGE_CFG && S.cfgLocal.cfg) { CFG = normCfg(S.cfgLocal.cfg); SIG = sigOf(CFG); }
+  else S.cfgLocal = null;
+  /* прогресс, который учитель сохранил в саму страницу */
+  if (EMB && +EMB.savedAt > (S.base || 0)) {
+    if (EMB.solved && typeof EMB.solved === 'object') for (var ek in EMB.solved) if (EMB.solved[ek] && ALLKEYS.indexOf(ek) >= 0) S.solved[ek] = 1;
+    if ((S.upd || 0) < +EMB.savedAt) {
+      if (EMB.ui && typeof EMB.ui === 'object') S.ui = EMB.ui;
+      if (EMB.att && typeof EMB.att === 'object') S.att = EMB.att;
+      if (hasGame(EMB.tab)) S.tab = EMB.tab;
+    }
+    S.base = +EMB.savedAt;
+  }
+  if (!S.att || S.att.sig !== SIG) S.att = freshAtt();
+  var hashTab = (location.hash || '').slice(1);
+  if (hasGame(hashTab)) S.tab = hashTab;
+
+  function save() {
+    S.upd = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
+  var tries = {};
+  function doneIn(id) { var c = 0; for (var k in S.solved) if (k.indexOf(id + '-') === 0) c++; return c; }
+  function solve(key) {
+    if (!S.solved[key]) {
+      S.solved[key] = 1; S.att.got++; S.att.taskMs = 0; celebrate();
+      save(true); renderTabs(); updateTape(); refreshTeacher();
+    }
+  }
+  function miss() {
+    sfx('bad');
+    if (CFG.lives <= 0 || S.att.over) return;
+    S.att.lives = Math.max(0, S.att.lives - 1);
+    if (S.att.lives === 0) S.att.over = 'lives';
+    save(true); renderHud(true);
+    if (S.att.over) renderPanel();
+  }
+
+  /* ---------- Жизни и таймер ---------- */
+  function heart(full, pop) {
+    return '<svg class="heart' + (pop ? ' lost-now' : '') + '" width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5s-9.5-5.9-9.5-12.6A5.2 5.2 0 0 1 12 5a5.2 5.2 0 0 1 9.5 2.9c0 6.7-9.5 12.6-9.5 12.6z" class="' + (full ? 'f-bad' : 's-muted') + '" ' + (full ? '' : 'fill="none" stroke-width="1.6"') + '/></svg>';
+  }
+  function renderHud(pulse) {
+    var h = '';
+    if (CFG.lives > 0) {
+      h += '<div class="hearts" role="img" aria-label="Жизни: ' + S.att.lives + ' из ' + CFG.lives + '">';
+      for (var i = 0; i < CFG.lives; i++) h += heart(i < S.att.lives, pulse && i === S.att.lives);
+      h += '</div>';
+    }
+    if (CFG.timer !== 'off') {
+      var task = CFG.scope === 'task', el = task ? (S.att.taskMs || 0) : S.att.ms, lim = task ? CFG.secs * 1000 : CFG.minutes * 60000;
+      var t = CFG.timer === 'up' ? el : Math.max(0, lim - el);
+      var low = CFG.timer === 'down' && t <= (task ? 10000 : 60000);
+      h += '<div class="timer' + (low ? ' low' : '') + '" title="' + (CFG.timer === 'up' ? 'Прошло времени' : 'Осталось времени') + '">' +
+        '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 11V6.5M7.5 1.8h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+        '<b>' + mmss(t) + '</b><small class="tlab">' + (task ? 'на задание' : 'на попытку') + '</small></div>';
+    }
+    hud.innerHTML = h; hud.hidden = !h;
+    if (teacherNow) teacherNow();
+  }
+  setInterval(function () {
+    if (CFG.timer === 'off' || S.att.over || document.hidden) return;
+    if (CFG.scope === 'task') {
+      S.att.taskMs = (S.att.taskMs || 0) + 1000;
+      if (CFG.timer === 'down' && S.att.taskMs >= CFG.secs * 1000) {
+        S.att.taskMs = 0; shout('⏰ Время вышло!'); save(); renderHud(); miss(); return;
+      }
+    } else {
+      S.att.ms += 1000;
+      if (CFG.timer === 'down' && S.att.ms >= CFG.minutes * 60000) {
+        S.att.ms = CFG.minutes * 60000; S.att.over = 'time';
+        save(); renderHud(); renderPanel(); return;
+      }
+    }
+    save(); renderHud();
+  }, 1000);
+
+  /* ---------- Лента ---------- */
+  (function () {
+    var nums = ''; for (var i = 0; i <= 100; i += 10) nums += '<span style="left:' + i + '%">' + i + '</span>';
+    document.getElementById('tapeNums').innerHTML = nums;
+    document.getElementById('ladder').innerHTML =
+      '<span>' + fig('m') + ' 1 м</span>=<span>10 ' + fig('d') + ' 10 дм</span>=<span>100 ' + fig('c') + ' 100 см</span>' +
+      '<span style="color:var(--muted)">как 1 сотня = 10 десятков = 100 единиц</span>';
+  })();
+  var lastTreats = -1;
+  function renderTable(n) {
+    var k = Math.min(TREATS.length, Math.floor(n / TOTAL * TREATS.length));
+    var html = TREATS.map(function (t, i) {
+      return i < k ? '<span class="treat' + (lastTreats >= 0 && i >= lastTreats ? ' new' : '') + '" role="img" aria-label="' + t[1] + '">' + t[0] + '</span>' : '<span class="treat locked" aria-hidden="true">?</span>';
+    }).join('');
+    document.getElementById('tableCloth').innerHTML = html;
+    var left = k < TREATS.length ? Math.ceil((k + 1) * TOTAL / TREATS.length) - n : 0;
+    document.getElementById('tableText').textContent = k >= TREATS.length ? 'Стол накрыт! Можно звать гостей' : 'Угощений: ' + k + ' из ' + TREATS.length + ' · до следующего: ' + left + ' ' + (left === 1 ? 'задание' : left < 5 ? 'задания' : 'заданий');
+    if (lastTreats >= 0 && k > lastTreats) { shout('На столе: ' + TREATS[k - 1][0] + ' ' + TREATS[k - 1][1] + '!'); sfx('win'); }
+    lastTreats = k;
+  }
+  function updateTape() {
+    var n = 0; for (var k in S.solved) if (ALLKEYS.indexOf(k) >= 0) n++;
+    var cm = Math.min(100, Math.round(n / TOTAL * 100));
+    document.getElementById('tapeRest').style.width = (100 - cm) + '%';
+    document.getElementById('tape').setAttribute('aria-valuenow', cm);
+    renderTable(n);
+    document.getElementById('tapeText').textContent = cm >= 100 ? 'Целый метр! Все задания решены' : 'Пройдено ' + cm + ' см' + (cm >= 10 ? ' = ' + fmt(cm) : '') + ' из 1 м';
+  }
+
+  /* ---------- Вкладки ---------- */
+  function renderTabs() {
+    tabsEl.innerHTML = GAMES.map(function (g) {
+      var d = doneIn(g.id);
+      return '<button class="wtile c-' + g.c + (d >= g.n ? ' complete' : '') + '" role="tab" aria-selected="' + (S.tab === g.id) + '" data-tab="' + g.id + '">' +
+        '<span class="wico" aria-hidden="true">' + g.i + '</span><b>' + g.name + '</b><small>' + g.sub + '</small><span class="wcnt">' + d + '/' + g.n + '</span></button>';
+    }).join('');
+    tabsEl.querySelectorAll('.wtile').forEach(function (b) {
+      b.onclick = function () {
+        S.tab = b.dataset.tab; S.att.taskMs = 0; save(false); renderTabs(); renderPanel();
+        if (panel.getBoundingClientRect().top > window.innerHeight * 0.55) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+  }
+  var arcadeStop = null;
+  function renderPanel() {
+    if (arcadeStop) { var stopFn = arcadeStop; arcadeStop = null; stopFn(); }
+    if (S.att.over) return renderOver();
+    R[S.tab]();
+  }
+  function renderOver() {
+    var n = 0; for (var k in S.solved) if (ALLKEYS.indexOf(k) >= 0) n++;
+    panel.innerHTML = '<div class="over"><h2>' + (S.att.over === 'time' ? 'Время вышло!' : 'Жизни закончились') + '</h2>' +
+      '<p>За эту попытку решено заданий: <b>' + S.att.got + '</b>' +
+      (CFG.timer !== 'off' && CFG.scope !== 'task' ? ' · время: <b>' + mmss(S.att.ms) + '</b>' : '') + '.</p>' +
+      '<p>Всего пройдено: <b>' + n + ' из ' + TOTAL + '</b>. Решённые задания сохранены, проходить их заново не нужно.</p>' +
+      '<button class="btn" id="newAtt">Новая попытка</button></div>';
+    document.getElementById('newAtt').onclick = function () { S.att = freshAtt(); save(true); renderHud(); renderPanel(); };
+  }
+
+  var R = {};
+
+  /* ---------- Сравни ---------- */
+  function sign(a, b) { var x = parse(a), y = parse(b); return x < y ? '<' : x > y ? '>' : '='; }
+  R.cmp = function () {
+    panel.innerHTML = head('Чья лента длиннее', 'Фея меряет ленты для чаепития. Поставь знак. Если мерки разные, сначала переведи обе длины в сантиметры.') +
+      '<div class="cmp-list">' + CMP.map(function (p, i) {
+        var done = S.solved['cmp-' + i], ans = sign(p[0], p[1]);
+        return '<div class="cmp-row' + (done ? ' is-done' : '') + '" data-i="' + i + '"><span class="len">' + p[0] + '</span><span class="signs">' +
+          ['<', '=', '>'].map(function (s) {
+            return '<button class="sign' + (done && s === ans ? ' picked' : '') + '" data-sign="' + esc(s) + '"' + (done ? ' disabled' : '') + ' aria-label="поставить знак ' + esc(s) + '">' + esc(s) + '</button>';
+          }).join('') + '</span><span class="len">' + p[1] + '</span><span class="fb' + (done ? ' ok' : '') + '" aria-live="polite">' + (done ? '✓ Верно' : '') + '</span></div>';
+      }).join('') + '</div>';
+    panel.querySelectorAll('.sign').forEach(function (b) {
+      b.onclick = function () {
+        var row = b.closest('.cmp-row'), i = +row.dataset.i, p = CMP[i], fb = row.querySelector('.fb');
+        if (b.dataset.sign === sign(p[0], p[1])) { solve('cmp-' + i); R.cmp(); return; }
+        tries['c' + i] = (tries['c' + i] || 0) + 1;
+        b.classList.add('wrong'); fb.className = 'fb no';
+        fb.textContent = tries['c' + i] > 1 ? p[0] + ' = ' + parse(p[0]) + ' см, ' + p[1] + ' = ' + parse(p[1]) + ' см' : 'Не тот знак. Переведи обе длины в сантиметры.';
+        row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+        miss();
+      };
+    });
+  };
+
+  /* ---------- Реши равенство ---------- */
+  R.eq = function () {
+    panel.innerHTML = head('Волшебные равенства', 'Чтобы зелье сработало, равенство должно быть верным. Переведи все длины в ту мерку, что стоит после окошка, и посчитай.') +
+      '<div class="eq-list">' + EQ.map(function (e, i) {
+        var done = S.solved['eq-' + i];
+        return '<div class="eq-item' + (done ? ' is-done' : '') + '" data-i="' + i + '"><div class="eq-line"><span>' + e[0] + ' =</span>' +
+          '<input class="num" id="eq-' + i + '" inputmode="numeric" autocomplete="off" aria-label="ответ в ' + e[2] + '"' + (done ? ' value="' + e[1] + '" disabled' : '') + '><span>' + e[2] + '</span>' +
+          (done ? '<span class="done-mark">✓</span>' : '<button class="btn sm" data-eq="' + i + '">Проверить</button>') +
+          '</div><p class="fb' + (done ? ' ok' : '') + '" aria-live="polite">' + (done ? e[3] + ' = ' + e[1] + ' ' + e[2] : '') + '</p></div>';
+      }).join('') + '</div>';
+    function check(i) {
+      var e = EQ[i], item = panel.querySelector('.eq-item[data-i="' + i + '"]'), inp = document.getElementById('eq-' + i), fb = item.querySelector('.fb');
+      var v = inp.value.trim();
+      if (v === '') { fb.className = 'fb no'; fb.textContent = 'Впиши ответ в окошко.'; return; }
+      if (+v === e[1]) {
+        solve('eq-' + i);
+        item.classList.add('is-done'); inp.classList.remove('bad'); inp.disabled = true;
+        var btn = item.querySelector('[data-eq]'); if (btn) btn.outerHTML = '<span class="done-mark">✓</span>';
+        fb.className = 'fb ok'; fb.textContent = e[3] + ' = ' + e[1] + ' ' + e[2];
+        var next = panel.querySelector('.eq-item:not(.is-done) input'); if (next) next.focus();
+        return;
+      }
+      tries['e' + i] = (tries['e' + i] || 0) + 1;
+      inp.classList.add('bad'); fb.className = 'fb no';
+      fb.textContent = tries['e' + i] > 1 ? 'Подсказка: ' + e[3] + ' = ?' : 'Пока не так. Переведи всё в ' + e[2] + '.';
+      miss();
+    }
+    panel.querySelectorAll('[data-eq]').forEach(function (b) { b.onclick = function () { check(+b.dataset.eq); }; });
+    panel.querySelectorAll('.eq-item input').forEach(function (inp) {
+      inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') check(+inp.id.slice(3)); });
+    });
+  };
+
+  /* ---------- Измерь отрезки ---------- */
+  var rpos = MS.map(function () { return { x: 40, y: 185 }; });
+  function rulerSvg(i) {
+    var p = rpos[i], t = '';
+    for (var k = 0; k <= 40; k++) {
+      var x = 15 + k * (U / 2);
+      t += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + (k % 2 ? 12 : 24) + '" class="s-tapeink" stroke-width="2"/>';
+      if (k % 2 === 0) t += '<text x="' + x + '" y="50" text-anchor="middle" font-size="23" class="ms-txt f-tapeink">' + (k / 2) + '</text>';
+    }
+    return '<g class="ruler" data-r="' + i + '" tabindex="0" role="group" aria-label="Линейка: перетащи её мышкой или пальцем, или двигай стрелками" transform="translate(' + p.x + ' ' + p.y + ')">' +
+      '<rect class="ruler-body" width="910" height="62" rx="6"/>' + t + '</g>';
+  }
+  function segSvg(s, row) {
+    var y = 50 + row * 80, x1 = s[3], x2 = s[3] + s[2] * U;
+    return '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" class="s-ink" stroke-width="3"/>' +
+      '<line x1="' + x1 + '" y1="' + (y - 10) + '" x2="' + x1 + '" y2="' + (y + 10) + '" class="s-ink" stroke-width="3"/>' +
+      '<line x1="' + x2 + '" y1="' + (y - 10) + '" x2="' + x2 + '" y2="' + (y + 10) + '" class="s-ink" stroke-width="3"/>' +
+      '<text x="' + x1 + '" y="' + (y - 18) + '" text-anchor="middle" font-size="34" class="ms-txt f-ink">' + s[0] + '</text>' +
+      '<text x="' + x2 + '" y="' + (y - 18) + '" text-anchor="middle" font-size="34" class="ms-txt f-ink">' + s[1] + '</text>';
+  }
+  R.measure = function () {
+    panel.innerHTML = head('Волшебные палочки', 'Измерь волшебные палочки феи. Перетащи линейку и приложи её 0 к началу палочки. Посмотри, против какого числа её конец. Запиши длину в сантиметрах, а потом в дециметрах и сантиметрах.') +
+      '<div class="ms-list">' + MS.map(function (pair, i) {
+        var done = S.solved['measure-' + i];
+        var longer = pair[0][2] >= pair[1][2] ? pair[0] : pair[1], shorter = longer === pair[0] ? pair[1] : pair[0];
+        var fields = pair.map(function (s, j) {
+          var vals = [s[2], Math.floor(s[2] / 10), s[2] % 10];
+          function inp(k, cls) { return '<input class="num' + cls + '" id="ms-' + i + '-' + j + '-' + k + '" inputmode="numeric" autocomplete="off" aria-label="' + s[0] + s[1] + ['в сантиметрах', 'дециметры', 'сантиметры'][k] + '"' + (done ? ' value="' + vals[k] + '" disabled' : '') + '>'; }
+          return '<div class="eq">' + s[0] + s[1] + ' = ' + inp(0, '') + ' см = ' + inp(1, ' one') + ' дм ' + inp(2, ' one') + ' см</div>';
+        }).join('') +
+          '<div class="eq">На сколько ' + longer[0] + longer[1] + ' длиннее ' + shorter[0] + shorter[1] + '? <input class="num" id="ms-' + i + '-d" inputmode="numeric" autocomplete="off" aria-label="разница в сантиметрах"' + (done ? ' value="' + (longer[2] - shorter[2]) + '" disabled' : '') + '> см</div>';
+        return '<div class="card' + (done ? ' is-done' : '') + '" data-i="' + i + '"><svg class="measure-svg" viewBox="0 0 1000 270" aria-label="Отрезки ' + pair[0][0] + pair[0][1] + ' и ' + pair[1][0] + pair[1][1] + ' и линейка">' +
+          segSvg(pair[0], 0) + segSvg(pair[1], 1) + rulerSvg(i) + '</svg><div class="ms-fields">' + fields + '</div>' +
+          '<div class="row-btns">' + (done ? '<span class="done-mark">✓ Измерено</span>' : '<button class="btn" data-ms="' + i + '">Проверить</button>') + '</div><p class="fb" aria-live="polite"></p></div>';
+      }).join('') + '</div>';
+
+    panel.querySelectorAll('.ruler').forEach(function (g) {
+      var i = +g.dataset.r, svg = g.ownerSVGElement, drag = null;
+      function pt(e) {
+        var m = svg.getScreenCTM(); if (!m) return { x: 0, y: 0 };
+        var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse());
+      }
+      function place() {
+        var r = rpos[i]; r.x = Math.max(-150, Math.min(300, r.x)); r.y = Math.max(0, Math.min(205, r.y));
+        g.setAttribute('transform', 'translate(' + r.x + ' ' + r.y + ')');
+      }
+      g.addEventListener('pointerdown', function (e) {
+        var p = pt(e); drag = { dx: p.x - rpos[i].x, dy: p.y - rpos[i].y };
+        try { g.setPointerCapture(e.pointerId); } catch (er) {}
+        e.preventDefault();
+      });
+      g.addEventListener('pointermove', function (e) { if (!drag) return; var p = pt(e); rpos[i].x = p.x - drag.dx; rpos[i].y = p.y - drag.dy; place(); });
+      g.addEventListener('pointerup', function () { drag = null; });
+      g.addEventListener('pointercancel', function () { drag = null; });
+      g.addEventListener('keydown', function (e) {
+        var st = e.shiftKey ? U : U / 4;
+        if (e.key === 'ArrowLeft') rpos[i].x -= st; else if (e.key === 'ArrowRight') rpos[i].x += st;
+        else if (e.key === 'ArrowUp') rpos[i].y -= st; else if (e.key === 'ArrowDown') rpos[i].y += st;
+        else return;
+        e.preventDefault(); place();
+      });
+    });
+    panel.querySelectorAll('[data-ms]').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.ms, pair = MS[i], ok = true, card = b.closest('.card');
+        pair.forEach(function (s, j) {
+          [s[2], Math.floor(s[2] / 10), s[2] % 10].forEach(function (v, k) {
+            var inp = document.getElementById('ms-' + i + '-' + j + '-' + k), g = inp.value.trim() !== '' && +inp.value === v;
+            inp.classList.toggle('bad', !g); if (!g) ok = false;
+          });
+        });
+        var dIn = document.getElementById('ms-' + i + '-d'), diff = Math.abs(pair[0][2] - pair[1][2]);
+        var dOk = dIn.value.trim() !== '' && +dIn.value === diff; dIn.classList.toggle('bad', !dOk); if (!dOk) ok = false;
+        if (ok) { solve('measure-' + i); R.measure(); return; }
+        var fb = card.querySelector('.fb'); fb.className = 'fb no';
+        fb.textContent = 'Проверь окошки, отмеченные красным. Приложи 0 линейки точно к началу отрезка. 10 см = 1 дм.';
+        miss();
+      };
+    });
+  };
+
+  /* ---------- Шифровальщик ---------- */
+  function expect(c, u) {
+    var k = u.join(' ');
+    if (k === 'см') return [c];
+    if (k === 'дм') return [c / 10];
+    if (k === 'м') return [c / 100];
+    if (k === 'дм см') return [Math.floor(c / 10), c % 10];
+    if (k === 'м см') return [Math.floor(c / 100), c % 100];
+    return [Math.floor(c / 100), Math.floor((c % 100) / 10), c % 10];
+  }
+  R.cipher = function () {
+    panel.innerHTML = head('Свитки заклинаний', 'В каждом свитке одна и та же длина записана по-разному. Заполни окошки, как в учебнике: 3 м 5 дм 2 см = 3 м 52 см = 35 дм 2 см = 352 см.') +
+      '<div class="cards">' + CIPH.map(function (it, i) {
+        var done = S.solved['cipher-' + i];
+        return '<div class="card' + (done ? ' is-done' : '') + '" data-i="' + i + '"><div class="big">' + it.show + '</div>' +
+          it.forms.map(function (u, f) {
+            var ex = expect(it.cm, u);
+            return '<div class="eq">=' + u.map(function (unit, k) {
+              return '<input class="num" id="ci-' + i + '-' + f + '-' + k + '" inputmode="numeric" autocomplete="off" aria-label="' + unit + '"' +
+                (done ? ' value="' + ex[k] + '" disabled' : '') + '> ' + unit;
+            }).join(' ') + '</div>';
+          }).join('') +
+          '<div class="row-btns">' + (done ? '<span class="done-mark">✓ Расшифровано</span>' : '<button class="btn" data-check="' + i + '">Проверить</button>') +
+          '</div><p class="fb" aria-live="polite"></p></div>';
+      }).join('') + '</div>';
+    panel.querySelectorAll('[data-check]').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.check, it = CIPH[i], all = true, card = b.closest('.card');
+        it.forms.forEach(function (u, f) {
+          var ex = expect(it.cm, u);
+          u.forEach(function (_, k) {
+            var inp = document.getElementById('ci-' + i + '-' + f + '-' + k), val = inp.value.trim();
+            var ok = val !== '' && +val === ex[k];
+            inp.classList.toggle('bad', !ok); if (!ok) all = false;
+          });
+        });
+        if (all) { solve('cipher-' + i); R.cipher(); return; }
+        var fb = card.querySelector('.fb'); fb.className = 'fb no';
+        fb.textContent = 'Проверь окошки, отмеченные красным. Помни: 1 м = 10 дм = 100 см.';
+        miss();
+      };
+    });
+  };
+
+  /* ---------- Строитель ---------- */
+  var mod = { i: 0, m: 0, d: 0, c: 0, msg: '', toast: '' };
+  (function () {
+    var sm = S.ui.mod;
+    if (sm && sm.i >= 0 && sm.i < MOD.length) { mod.i = sm.i | 0; mod.m = clampInt(sm.m, 0, 9, 0); mod.d = clampInt(sm.d, 0, 9, 0); mod.c = clampInt(sm.c, 0, 9, 0); return; }
+    for (var i = 0; i < MOD.length; i++) if (!S.solved['model-' + i]) { mod.i = i; return; }
+  })();
+  function saveMod() { S.ui.mod = { i: mod.i, m: mod.m, d: mod.d, c: mod.c }; save(false); }
+  function addFig(t) {
+    if (t === 'c') { if (mod.c === 9) { mod.c = 0; mod.toast = '10 см = 1 дм — обменяли!'; addFig('d'); } else mod.c++; }
+    else if (t === 'd') { if (mod.d === 9) { mod.d = 0; mod.toast = '10 дм = 1 м — обменяли!'; addFig('m'); } else mod.d++; }
+    else if (mod.m < 9) mod.m++;
+  }
+  R.model = function () {
+    var target = MOD[mod.i], done = S.solved['model-' + mod.i], cur = mod.m * 100 + mod.d * 10 + mod.c, figs = '';
+    function rep(t, n) { var s = ''; for (var k = 0; k < n; k++) s += fig(t); return s; }
+    if (mod.m) figs += '<div class="group" aria-label="метры">' + rep('m', mod.m) + '</div>';
+    if (mod.d) figs += '<div class="group" aria-label="дециметры">' + rep('d', mod.d) + '</div>';
+    if (mod.c) figs += '<div class="group" aria-label="сантиметры">' + rep('c', mod.c) + '</div>';
+    panel.innerHTML = head('Хрустальная башня', 'Построй башню феи из кристаллов, как в учебнике: большой кристалл — 1 м, маленький — 1 дм, бусинка — 1 см. Если наберёшь 10 одинаковых, они сами обменяются на кристалл побольше.') +
+      '<div class="model-targets">' + MOD.map(function (t, i) {
+        return '<button class="dot-btn' + (S.solved['model-' + i] ? ' ok' : '') + '" data-go="' + i + '" aria-current="' + (i === mod.i) + '">' + t + '</button>';
+      }).join('') + '</div>' +
+      '<div><span class="sub">Построй:</span> <span class="target">' + target + '</span></div>' +
+      '<div class="build">' + (figs || '<span class="empty-note">Здесь пока пусто. Добавляй кристаллы кнопками ниже.</span>') + '</div>' +
+      '<p class="readout">Сейчас построено: <b>' + fmt(cur) + '</b> = <b>' + cur + ' см</b></p>' +
+      '<div class="controls">' +
+      [['m', 'метр'], ['d', 'дециметр'], ['c', 'сантиметр']].map(function (x) {
+        return '<div class="ctrl"><button class="pm" data-sub="' + x[0] + '" aria-label="убрать ' + x[1] + '">−</button><span>' + fig(x[0]) + x[1] + '</span><button class="pm" data-add="' + x[0] + '" aria-label="добавить ' + x[1] + '">+</button></div>';
+      }).join('') + '</div>' +
+      '<p class="toast" aria-live="polite">' + mod.toast + '</p>' +
+      '<div class="row-btns"><button class="btn" id="modCheck">Проверить</button><button class="btn ghost" id="modClear">Очистить</button>' +
+      (done ? '<span class="done-mark">✓ Эта длина построена</span>' : '') + '</div><p class="fb ' + (mod.msg.indexOf('Верно') === 0 ? 'ok' : 'no') + '" aria-live="polite">' + mod.msg + '</p>';
+    mod.toast = '';
+    panel.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { addFig(b.dataset.add); mod.msg = ''; saveMod(); R.model(); }; });
+    panel.querySelectorAll('[data-sub]').forEach(function (b) { b.onclick = function () { var t = b.dataset.sub; if (mod[t] > 0) mod[t]--; mod.msg = ''; saveMod(); R.model(); }; });
+    panel.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { mod.i = +b.dataset.go; mod.m = mod.d = mod.c = 0; mod.msg = ''; saveMod(); R.model(); }; });
+    document.getElementById('modClear').onclick = function () { mod.m = mod.d = mod.c = 0; mod.msg = ''; saveMod(); R.model(); };
+    document.getElementById('modCheck').onclick = function () {
+      var want = parse(target), have = mod.m * 100 + mod.d * 10 + mod.c;
+      if (have === want) {
+        solve('model-' + mod.i); mod.msg = 'Верно! ' + target + ' = ' + fmt(want) + ' = ' + want + ' см.';
+        var next = -1; for (var k = 0; k < MOD.length; k++) if (!S.solved['model-' + k]) { next = k; break; }
+        R.model();
+        if (next >= 0) setTimeout(function () { if (S.tab === 'model' && !S.att.over) { mod.i = next; mod.m = mod.d = mod.c = 0; mod.msg = ''; saveMod(); R.model(); } }, 1600);
+      } else {
+        mod.msg = have < want ? 'Пока меньше, чем нужно. Переведи ' + target + ' в м, дм и см.' : 'Получилось больше, чем нужно. Убери лишнее.';
+        R.model(); miss();
+      }
+    };
+  };
+
+  /* ---------- Собери слово ---------- */
+  var picks = WORDS.map(function (wd, wi) {
+    var sp = S.ui.picks && S.ui.picks[wi];
+    return Array.isArray(sp) ? sp.filter(function (k) { return k >= 0 && k < wd.r.length; }) : [];
+  });
+  R.word = function () {
+    panel.innerHTML = head('Ленты для платья', 'Фея шьёт платье к чаепитию. Нажимай на ленточки от самой короткой к самой длинной: каждая верная ленточка открывает букву. Длины записаны в разных мерках — переводи в сантиметры.') +
+      WORDS.map(function (wd, wi) {
+        var done = S.solved['word-' + wi];
+        var order = wd.r.map(function (_, k) { return k; }).sort(function (a, b) { return parse(wd.r[a][1]) - parse(wd.r[b][1]); });
+        var pk = done ? order : picks[wi];
+        var max = parse(wd.r[order[order.length - 1]][1]);
+        var slots = '<div class="slots" aria-label="слово">' + wd.r.map(function (_, k) { return '<span class="slot">' + (pk[k] !== undefined ? wd.r[pk[k]][0] : '') + '</span>'; }).join('') + '</div>';
+        var body = done
+          ? '<div class="scale-list">' + order.map(function (k) {
+              return '<div class="scale-row"><b>' + wd.r[k][0] + '</b><div class="scale-bar" style="width:' + Math.round(parse(wd.r[k][1]) / max * 100) + '%">' + wd.r[k][1] + ' = ' + parse(wd.r[k][1]) + ' см</div></div>';
+            }).join('') + '</div><span class="done-mark">✓ Слово собрано. Ленточки нарисованы в масштабе.</span>'
+          : '<div class="ribbons">' + wd.r.map(function (r, k) {
+              return pk.indexOf(k) >= 0 ? '' : '<button class="ribbon" data-w="' + wi + '" data-k="' + k + '">' + r[1] + '</button>';
+            }).join('') + '</div><p class="fb" id="wfb-' + wi + '" aria-live="polite"></p>';
+        return '<div class="card' + (done ? ' is-done' : '') + '"><h3>Слово ' + (wi + 1) + ' · ' + wd.r.length + (wd.r.length < 5 ? ' буквы' : ' букв') + '</h3>' + slots + body + '</div>';
+      }).join('');
+    panel.querySelectorAll('.ribbon').forEach(function (b) {
+      b.onclick = function () {
+        var wi = +b.dataset.w, k = +b.dataset.k, wd = WORDS[wi], pk = picks[wi];
+        var rest = wd.r.map(function (_, j) { return j; }).filter(function (j) { return pk.indexOf(j) < 0; });
+        var min = rest.reduce(function (a, j) { return parse(wd.r[j][1]) < parse(wd.r[a][1]) ? j : a; }, rest[0]);
+        if (k === min) {
+          pk.push(k); S.ui.picks = picks; save(false);
+          if (pk.length === wd.r.length) solve('word-' + wi);
+          R.word();
+        } else {
+          tries['w' + wi] = (tries['w' + wi] || 0) + 1;
+          var fb = document.getElementById('wfb-' + wi); fb.className = 'fb no';
+          fb.textContent = 'Есть ленточка короче. ' + (tries['w' + wi] > 1 ? wd.r[k][1] + ' = ' + parse(wd.r[k][1]) + ' см — сравни с остальными.' : 'Переведи длины в сантиметры.');
+          miss();
+        }
+      };
+    });
+  };
+
+  /* ---------- Звёздочки ---------- */
+  R.stars = function () {
+    panel.innerHTML = head('Звёздная пыль', 'Бесёнок рассыпал звёздную пыль, и цифры спрятались. Какие цифры под звёздочками? Считай метры с метрами, дециметры с дециметрами.') +
+      '<div class="list">' + STARS.map(function (st, i) {
+        var done = S.solved['stars-' + i], n = 0;
+        var eq = st.p.map(function (part) {
+          if (part !== '#') return '<span>' + part + '</span>';
+          var k = n++;
+          return '<input class="num one" id="st-' + i + '-' + k + '" maxlength="1" inputmode="numeric" placeholder="✱" aria-label="спрятанная цифра"' + (done ? ' value="' + st.a[k] + '" disabled' : '') + '>';
+        }).join('');
+        return '<div class="item' + (done ? ' is-done' : '') + '"><div class="eq stmt">' + eq + '</div><div class="row-btns">' +
+          (done ? '<span class="done-mark">✓ Разгадано</span>' : '<button class="btn" data-st="' + i + '">Проверить</button>') + '</div><p class="fb" aria-live="polite"></p></div>';
+      }).join('') + '</div>';
+    panel.querySelectorAll('[data-st]').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.st, st = STARS[i], ok = true;
+        st.a.forEach(function (v, k) { var inp = document.getElementById('st-' + i + '-' + k), g = inp.value.trim() !== '' && +inp.value === v; inp.classList.toggle('bad', !g); if (!g) ok = false; });
+        if (ok) { solve('stars-' + i); R.stars(); return; }
+        var fb = b.closest('.item').querySelector('.fb'); fb.className = 'fb no';
+        fb.textContent = 'Не сходится. Проверь отдельно: сколько метров, сколько дециметров?';
+        miss();
+      };
+    });
+  };
+
+  /* ---------- Проделки бесёнка ---------- */
+  R.nez = function () {
+    panel.innerHTML = head('Проделки бесёнка', 'Бесёнок решал примеры и кое-где напутал. Где он прав, а где ошибся?') +
+      '<div class="list">' + NEZ.map(function (z, i) {
+        var done = S.solved['nez-' + i];
+        return '<div class="item' + (done ? ' is-done' : '') + '"><div class="stmt">' + esc(z[0]) + '</div>' +
+          (done
+            ? '<p class="fb ok">' + (z[1] ? '✓ Верно, тут бесёнок не напутал.' : '✓ Нашла ошибку! Правильно: ' + esc(z[2])) + '</p>'
+            : '<div class="opts"><button class="opt" data-nz="' + i + '" data-v="1">Верно</button><button class="opt" data-nz="' + i + '" data-v="0">Ошибка</button></div><p class="fb" aria-live="polite"></p>') +
+          '</div>';
+      }).join('') + '</div>';
+    panel.querySelectorAll('[data-nz]').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.nz, z = NEZ[i], said = b.dataset.v === '1';
+        if (said === z[1]) { solve('nez-' + i); R.nez(); return; }
+        b.classList.add('wrong');
+        var fb = b.closest('.item').querySelector('.fb'); fb.className = 'fb no';
+        fb.textContent = z[1] ? 'Проверь ещё раз: переведи обе части в сантиметры.' : 'Присмотрись: где-то потерялся ноль или перепутались мерки.';
+        miss();
+      };
+    });
+  };
+
+  /* ---------- Задачи ---------- */
+  R.tasks = function () {
+    panel.innerHTML = head('Задачи', 'Прочитай задачу, нарисуй схему-отрезок в тетради и выбери ответ.') +
+      '<div class="list">' + TASKS.map(function (tk, i) {
+        var done = S.solved['tasks-' + i];
+        return '<div class="item' + (done ? ' is-done' : '') + '"><p class="task-text">' + (i + 1) + '. ' + tk.t + '</p><div class="opts">' +
+          tk.o.map(function (o, k) {
+            return '<button class="opt' + (done && k === tk.a ? ' right' : '') + '" data-tk="' + i + '" data-k="' + k + '"' + (done ? ' disabled' : '') + '>' + o + '</button>';
+          }).join('') + '</div><p class="fb' + (done ? ' ok' : '') + '" aria-live="polite">' + (done ? '✓ Верно' : '') + '</p></div>';
+      }).join('') + '</div>';
+    panel.querySelectorAll('[data-tk]').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.tk, k = +b.dataset.k;
+        if (k === TASKS[i].a) { solve('tasks-' + i); R.tasks(); return; }
+        b.classList.add('wrong');
+        var fb = b.closest('.item').querySelector('.fb'); fb.className = 'fb no'; fb.textContent = 'Подсказка: ' + TASKS[i].h;
+        miss();
+      };
+    });
+  };
+
+  /* ---------- Загоны ---------- */
+  var pv = { lv: 0, sel: PENS.map(function (L) { return new Set(L.pre || []); }), msg: '', ok: false };
+  (function () {
+    var sp = S.ui.pens;
+    if (sp && sp.sel && typeof sp.sel === 'object') {
+      PENS.forEach(function (L, i) {
+        if (!L.ask && Array.isArray(sp.sel[i])) pv.sel[i] = new Set(sp.sel[i].filter(function (k) { return /^[0-7],[0-5]$/.test(k) && '.SPH'.indexOf(L.g[+k.split(',')[1]][+k.split(',')[0]]) >= 0; }));
+      });
+    }
+    if (sp && sp.lv >= 0 && sp.lv < PENS.length) { pv.lv = sp.lv | 0; return; }
+    for (var i = 0; i < PENS.length; i++) if (!S.solved['pens-' + i]) { pv.lv = i; return; }
+  })();
+  function savePens() {
+    var o = {};
+    PENS.forEach(function (L, i) { if (!L.ask && pv.sel[i].size) o[i] = Array.from(pv.sel[i]); });
+    S.ui.pens = { lv: pv.lv, sel: o }; save(false);
+  }
+  function perim(sel) {
+    var n = 0;
+    sel.forEach(function (k) {
+      var a = k.split(','), x = +a[0], y = +a[1];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { if (!sel.has((x + d[0]) + ',' + (y + d[1]))) n++; });
+    });
+    return n;
+  }
+  function connected(sel) {
+    if (!sel.size) return false;
+    var start = sel.values().next().value, seen = new Set([start]), q = [start];
+    while (q.length) {
+      var a = q.pop().split(','), x = +a[0], y = +a[1];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var k = (x + d[0]) + ',' + (y + d[1]); if (sel.has(k) && !seen.has(k)) { seen.add(k); q.push(k); } });
+    }
+    return seen.size === sel.size;
+  }
+  function pfmt(n, u) { return u === 'дм' && n >= 10 ? n + ' дм = ' + Math.floor(n / 10) + ' м' + (n % 10 ? ' ' + (n % 10) + ' дм' : '') : n + ' ' + u; }
+  R.pens = function () {
+    var L = PENS[pv.lv], sel = pv.sel[pv.lv], done = !!S.solved['pens-' + pv.lv], p = perim(sel), lock = L.ask || done;
+    var cells = '';
+    for (var y = 0; y < 6; y++) for (var x = 0; x < 8; x++) {
+      var ch = L.g[y][x], k = x + ',' + y, inS = sel.has(k), block = 'WRF'.indexOf(ch) >= 0 && ch !== '.';
+      var sh = [];
+      if (inS) {
+        if (!sel.has(x + ',' + (y - 1))) sh.push('inset 0 5px 0 var(--fence)');
+        if (!sel.has((x + 1) + ',' + y)) sh.push('inset -5px 0 0 var(--fence)');
+        if (!sel.has(x + ',' + (y + 1))) sh.push('inset 0 -5px 0 var(--fence)');
+        if (!sel.has((x - 1) + ',' + y)) sh.push('inset 5px 0 0 var(--fence)');
+      }
+      cells += '<button class="cell' + ((x + y) % 2 ? ' alt' : '') + (inS ? ' in' : '') + (block ? ' block' : '') + '" data-k="' + k + '"' +
+        (sh.length ? ' style="box-shadow:' + sh.join(',') + '"' : '') + (lock ? ' disabled' : '') +
+        ' aria-pressed="' + inS + '" aria-label="клетка ' + (x + 1) + '-' + (y + 1) + (ch !== '.' ? ', ' + PEN_N[ch] : '') + (inS ? ', в загоне' : '') + '">' +
+        (ch !== '.' ? PEN_E[ch] : '') + '</button>';
+    }
+    var info = '', ctrls = '';
+    if (L.ask) {
+      var vals = L.u === 'м' ? [p] : [p, Math.floor(p / 10), p % 10];
+      function ai(k, cls) { return '<input class="num' + cls + '" id="pa-' + k + '" inputmode="numeric" autocomplete="off"' + (done ? ' value="' + vals[k] + '" disabled' : '') + '>'; }
+      info = '<div class="eq">Периметр = ' + (L.u === 'м' ? ai(0, '') + ' м' : ai(0, '') + ' дм = ' + ai(1, ' one') + ' м ' + ai(2, ' one') + ' дм') + '</div>';
+      ctrls = done ? '' : '<button class="btn" id="penAsk">Проверить</button>';
+    } else {
+      var over = !L.exact && p > L.b;
+      info = '<div class="pen-info"><span>Ограда: <b>' + pfmt(p, L.u) + '</b></span><span>' + (L.exact ? 'Нужно ровно: ' : 'Есть у феи: ') + '<b>' + pfmt(L.b, L.u) + '</b></span>' +
+        (L.exact ? '' : '<span>' + (over ? '<b style="color:var(--bad)">Не хватает ' + (p - L.b) + ' ' + L.u + '</b>' : 'Осталось: <b>' + (L.b - p) + ' ' + L.u + '</b>') + '</span>') + '</div>' +
+        '<div class="fence-bar" aria-hidden="true"><div class="fence-fill' + (p > L.b ? ' over' : '') + '" style="width:' + Math.min(100, Math.round(p / L.b * 100)) + '%"></div></div>';
+      ctrls = done ? '' : '<button class="btn" id="penCheck">Проверить клумбу</button><button class="btn ghost" id="penClear">Убрать ограду</button>';
+    }
+    var nextLv = -1; for (var j = 1; j <= PENS.length; j++) { var c = (pv.lv + j) % PENS.length; if (!S.solved['pens-' + c]) { nextLv = c; break; } }
+    panel.innerHTML = head('Лунный сад', 'Помоги фее огородить клумбы. Нажимай на клетки: вокруг выбранных клеток сама встанет ограда. Длина всей ограды — это периметр клумбы.') +
+      '<div class="model-targets">' + PENS.map(function (P, i) {
+        return '<button class="dot-btn' + (S.solved['pens-' + i] ? ' ok' : '') + '" data-lv="' + i + '" aria-current="' + (i === pv.lv) + '" aria-label="Клумба ' + (i + 1) + ': ' + P.t + '">' + (i + 1) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="panel-head"><h3>' + (pv.lv + 1) + '. ' + L.t + '</h3><p class="story">' + L.s + '</p></div>' +
+      '<span class="cell-scale"><i></i>сторона клетки — 1 ' + L.u + '</span>' +
+      '<div class="pen-grid" role="group" aria-label="Сад, 8 на 6 клеток">' + cells + '</div>' + info +
+      '<div class="row-btns">' + ctrls + (done ? '<span class="done-mark">✓ Клумба готова</span>' + (nextLv >= 0 ? '<button class="btn" id="penNext">Следующая клумба</button>' : '') : '') + '</div>' +
+      '<p class="fb ' + (pv.ok ? 'ok' : 'no') + '" aria-live="polite">' + pv.msg + '</p>';
+
+    panel.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { pv.lv = +b.dataset.lv; pv.msg = ''; pv.ok = false; savePens(); R.pens(); }; });
+    var nb = document.getElementById('penNext'); if (nb) nb.onclick = function () { pv.lv = nextLv; pv.msg = ''; pv.ok = false; savePens(); R.pens(); };
+    if (!lock) {
+      panel.querySelectorAll('.cell').forEach(function (b) {
+        b.onclick = function () {
+          var k = b.dataset.k, a = k.split(','), ch = L.g[+a[1]][+a[0]];
+          if (ch === 'W') { pv.msg = 'Там гусеница! Она съест цветы — обойди её.'; pv.ok = false; R.pens(); return; }
+          if (ch === 'F') { pv.msg = 'Там паук! Бабочкам он не нужен — обойди его.'; pv.ok = false; R.pens(); return; }
+          if (ch === 'R') { pv.msg = 'На камне ограду не поставить, обойди её.'; pv.ok = false; R.pens(); return; }
+          if (sel.has(k)) sel.delete(k); else sel.add(k);
+          pv.msg = ''; pv.ok = false; savePens(); R.pens();
+          var again = panel.querySelector('.cell[data-k="' + k + '"]'); if (again) again.focus();
+        };
+      });
+    }
+    var pc = document.getElementById('penClear'); if (pc) pc.onclick = function () { sel.clear(); pv.msg = ''; savePens(); R.pens(); };
+    var pk = document.getElementById('penCheck');
+    if (pk) pk.onclick = function () {
+      if (!sel.size) { pv.msg = 'Нажми на клетки, чтобы построить клумбу.'; pv.ok = false; R.pens(); return; }
+      var missing = null;
+      for (var yy = 0; yy < 6 && !missing; yy++) for (var xx = 0; xx < 8; xx++) { var cc = L.g[yy][xx]; if ('SPH'.indexOf(cc) >= 0 && !sel.has(xx + ',' + yy)) { missing = cc; break; } }
+      var bad = '';
+      if (missing) bad = 'Кто-то остался снаружи: ' + PEN_N[missing] + ' не за оградой.';
+      else if (!connected(sel)) bad = 'Клумба должна быть одним целым, без отдельных кусочков.';
+      else if (L.exact && p !== L.b) bad = 'Ограда получилась ' + p + ' ' + L.u + ', а нужно ровно ' + L.b + ' ' + L.u + '. ' + (p < L.b ? 'Сделай клумбу длиннее.' : 'Сделай клумбу компактнее.');
+      else if (!L.exact && p > L.b) bad = 'Ограды не хватает: нужно ' + pfmt(p, L.u) + ', а есть ' + pfmt(L.b, L.u) + '. Сделай клумбу компактнее, без лишних клеток.';
+      if (bad) { pv.msg = bad; pv.ok = false; R.pens(); miss(); return; }
+      pv.ok = true;
+      pv.msg = 'Готово! Длина ограды ' + pfmt(p, L.u) + ' — это периметр клумбы.' + (L.exact ? ' Клумба из 4 клеток в ряд и прямоугольник 2 на 3 клетки тоже имеют периметр 10 м: проверь!' : '');
+      solve('pens-' + pv.lv); R.pens();
+    };
+    var pa = document.getElementById('penAsk');
+    if (pa) pa.onclick = function () {
+      var vals = L.u === 'м' ? [p] : [p, Math.floor(p / 10), p % 10], ok = true;
+      vals.forEach(function (v, k) { var inp = document.getElementById('pa-' + k), g = inp.value.trim() !== '' && +inp.value === v; inp.classList.toggle('bad', !g); if (!g) ok = false; });
+      if (ok) { pv.ok = true; pv.msg = 'Верно! Периметр — ' + pfmt(p, L.u) + '.'; solve('pens-' + pv.lv); R.pens(); return; }
+      var fb = panel.querySelector('.fb'); fb.className = 'fb no';
+      fb.textContent = 'Посчитай кусочки ограды по кругу: сверху, справа, снизу и слева. Каждый отрезок — 1 ' + L.u + '.';
+      miss();
+    };
+  };
+
+  /* ---------- Накрой стол ---------- */
+  var tv = { lv: 0, sel: TEA.map(function () { return []; }), msg: '', ok: false };
+  (function () {
+    var st = S.ui.tea;
+    if (st && st.sel && typeof st.sel === 'object') TEA.forEach(function (L, i) { if (Array.isArray(st.sel[i])) tv.sel[i] = st.sel[i].filter(function (k) { return k >= 0 && k < L.p.length; }); });
+    if (st && st.lv >= 0 && st.lv < TEA.length) { tv.lv = st.lv | 0; return; }
+    for (var i = 0; i < TEA.length; i++) if (!S.solved['tea-' + i]) { tv.lv = i; return; }
+  })();
+  function saveTea() { S.ui.tea = { lv: tv.lv, sel: tv.sel }; save(); }
+  R.tea = function () {
+    var L = TEA[tv.lv], sel = tv.sel[tv.lv], done = !!S.solved['tea-' + tv.lv];
+    var sum = sel.reduce(function (a, k) { return a + parse(L.p[k]); }, 0);
+    var nextLv = -1; for (var j = 1; j <= TEA.length; j++) { var c = (tv.lv + j) % TEA.length; if (!S.solved['tea-' + c]) { nextLv = c; break; } }
+    panel.innerHTML = head('Накрой стол', 'Выбери кусочки, которые вместе дают ровно нужную длину. Нажми на кусочек ещё раз, чтобы убрать его.') +
+      '<div class="model-targets">' + TEA.map(function (T, i) {
+        return '<button class="dot-btn' + (S.solved['tea-' + i] ? ' ok' : '') + '" data-tl="' + i + '" aria-current="' + (i === tv.lv) + '" aria-label="' + T.t + '">' + T.e + '</button>';
+      }).join('') + '</div>' +
+      '<div class="panel-head"><h3>' + L.e + ' ' + L.t + '</h3><p class="story">' + L.s + '</p></div>' +
+      '<p>Нужно: <span class="tea-target">' + fmt(L.target) + '</span></p>' +
+      '<div class="pieces">' + L.p.map(function (pc, k) {
+        return '<button class="piece" data-pc="' + k + '" aria-pressed="' + (sel.indexOf(k) >= 0) + '"' + (done ? ' disabled' : '') + '>' + pc + '</button>';
+      }).join('') + '</div>' +
+      '<p class="tea-sum">Выбрано: <b>' + fmt(sum) + '</b>' + (sum ? ' = <b>' + sum + ' см</b>' : '') + (sum > L.target && !done ? ' — уже длиннее, чем нужно' : '') + '</p>' +
+      '<div class="row-btns">' + (done ? '<span class="done-mark">✓ Готово</span>' + (nextLv >= 0 ? '<button class="btn" id="teaNext">Дальше</button>' : '') : '<button class="btn" id="teaCheck">Проверить</button><button class="btn ghost" id="teaClear">Убрать всё</button>') + '</div>' +
+      '<p class="fb ' + (tv.ok ? 'ok' : 'no') + '" aria-live="polite">' + tv.msg + '</p>';
+    panel.querySelectorAll('[data-tl]').forEach(function (b) { b.onclick = function () { tv.lv = +b.dataset.tl; tv.msg = ''; tv.ok = false; saveTea(); R.tea(); }; });
+    panel.querySelectorAll('[data-pc]').forEach(function (b) {
+      b.onclick = function () { var k = +b.dataset.pc, at = sel.indexOf(k); if (at >= 0) sel.splice(at, 1); else sel.push(k); tv.msg = ''; tv.ok = false; saveTea(); R.tea(); };
+    });
+    var tn = document.getElementById('teaNext'); if (tn) tn.onclick = function () { tv.lv = nextLv; tv.msg = ''; tv.ok = false; saveTea(); R.tea(); };
+    var tc = document.getElementById('teaClear'); if (tc) tc.onclick = function () { sel.length = 0; tv.msg = ''; saveTea(); R.tea(); };
+    var tk = document.getElementById('teaCheck');
+    if (tk) tk.onclick = function () {
+      if (!sel.length) { tv.ok = false; tv.msg = 'Сначала выбери кусочки.'; R.tea(); return; }
+      if (sum === L.target) {
+        tv.ok = true; tv.msg = 'Ровно ' + fmt(L.target) + '! ' + sel.map(function (k) { return L.p[k]; }).join(' + ') + ' = ' + sum + ' см.';
+        solve('tea-' + tv.lv); R.tea(); return;
+      }
+      tv.ok = false; tv.msg = 'Получилось ' + fmt(sum) + ' (' + sum + ' см), а нужно ' + fmt(L.target) + ' (' + L.target + ' см). ' + (sum > L.target ? 'Многовато — убери кусочек.' : 'Маловато — добавь кусочек.');
+      R.tea(); miss();
+    };
+  };
+
+  /* ---------- Своя игра ---------- */
+  var bq = null, banswer = null;
+  function boardScore() { var sc = 0; BOARD.forEach(function (_, i) { if (S.solved['board-' + i]) sc += ((i % 4) + 1) * 100; }); return sc; }
+  R.board = function () {
+    var tried = S.ui.board || {};
+    if (bq === null) {
+      var cells = BOARD_CATS.map(function (c) { return '<div class="board-cat">' + c + '</div>'; }).join('');
+      for (var row = 0; row < 4; row++) for (var cat = 0; cat < 4; cat++) {
+        var i = cat * 4 + row, won = S.solved['board-' + i], val = (row + 1) * 100;
+        cells += '<button class="tile' + (won ? ' won' : tried[i] ? ' lost' : '') + '" data-bq="' + i + '"' + (won ? ' disabled' : '') +
+          ' aria-label="' + BOARD_CATS[cat] + ', ' + val + (won ? ', отвечено верно' : tried[i] ? ', можно сыграть ещё раз' : '') + '">' + (won ? '✓' : val) + '</button>';
+      }
+      panel.innerHTML = head('Своя игра', 'Выбери тему и цену вопроса. Чем дороже вопрос, тем он труднее. Если ошибёшься, к вопросу можно вернуться позже.') +
+        '<p class="score">Счёт: ' + boardScore() + '</p><div class="board">' + cells + '</div>';
+      panel.querySelectorAll('[data-bq]').forEach(function (b) { b.onclick = function () { bq = +b.dataset.bq; banswer = null; R.board(); }; });
+      return;
+    }
+    var q = BOARD[bq], v = ((bq % 4) + 1) * 100, answered = banswer !== null;
+    panel.innerHTML = head('Своя игра', 'Счёт: ' + boardScore()) +
+      '<div class="q-card"><p class="q-meta">' + BOARD_CATS[Math.floor(bq / 4)] + ' · ' + v + '</p><p class="q-text">' + esc(q[0]) + '</p><div class="opts">' +
+      q[1].map(function (o, k) {
+        var cls = answered && k === banswer ? (k === q[2] ? ' right' : ' wrong') : '';
+        return '<button class="opt' + cls + '" data-qa="' + k + '"' + (answered ? ' disabled' : '') + '>' + esc(o) + '</button>';
+      }).join('') + '</div>' +
+      '<p class="fb ' + (answered ? (banswer === q[2] ? 'ok' : 'no') : '') + '" aria-live="polite">' +
+      (answered ? (banswer === q[2] ? '+' + v + '! ' + esc(q[3]) : 'Неверно. К этому вопросу можно вернуться позже.') : '') + '</p>' +
+      '<div class="row-btns"><button class="btn' + (answered ? '' : ' ghost') + '" id="toBoard">К табло</button></div></div>';
+    panel.querySelectorAll('[data-qa]').forEach(function (b) {
+      b.onclick = function () {
+        banswer = +b.dataset.qa;
+        if (banswer === q[2]) { solve('board-' + bq); R.board(); }
+        else { S.ui.board = tried; tried[bq] = 1; save(); R.board(); miss(); }
+      };
+    });
+    document.getElementById('toBoard').onclick = function () { bq = null; banswer = null; R.board(); };
+  };
+
+  /* ---------- Аркада: помощники ---------- */
+  function shuffled(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function makeQ(qi) { var Q = QB[qi], order = shuffled([0, 1, 2, 3]); return { text: Q.q, opts: order.map(function (k) { return Q.o[k]; }), right: order.indexOf(0), e: Q.e }; }
+  function nextOrder(prefix, list) {
+    var idx = list.map(function (_, i) { return i; });
+    return shuffled(idx.filter(function (i) { return !S.solved[prefix + '-' + i]; })).concat(shuffled(idx.filter(function (i) { return S.solved[prefix + '-' + i]; })));
+  }
+  var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  function isField(t) { return t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA'); }
+
+  /* ---------- Погоня в лабиринте ---------- */
+  var MAZE = ['#############', '#A....#....B#', '#.###.#.###.#', '#.#.......#.#', '#...##.##...#', '#.#.......#.#', '#.###.#.###.#', '#C....#....D#', '#############'];
+  var ZKEYS = ['A', 'B', 'C', 'D'], ZLET = ['А', 'Б', 'В', 'Г'], ZCOL = ['#f0c357', '#7fd1ff', '#ff9ec4', '#9be59b'];
+  var ZPOS = [[1, 1], [11, 1], [1, 7], [11, 7]];
+  var DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  var KEYDIR = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', 'ц': 'up', 'ы': 'down', 'ф': 'left', 'в': 'right' };
+  function mzWall(x, y) { return y < 0 || y >= MAZE.length || x < 0 || x >= 13 || MAZE[y].charAt(x) === '#'; }
+  R.maze = function () {
+    panel.innerHTML = head('Погоня в лабиринте', 'Прочитай вопрос и веди фею в комнату с верным ответом. Берегись летучих мышей! Управляй стрелками на клавиатуре, кнопками под полем или проведи пальцем по полю.') +
+      '<div class="arc-q" id="mzQ"></div><div class="arc-legend" id="mzLeg"></div>' +
+      '<div class="arc-stage" id="mzStage"><canvas class="arc-canvas" id="mzC" role="img" aria-label="Лабиринт: фея в центре, комнаты с ответами в углах, летучие мыши"></canvas>' +
+      '<div class="arc-overlay" id="mzOv"><p>Фея начинает в центре. Комнаты с ответами — в углах лабиринта.</p><button class="btn" id="mzStart">Старт</button></div></div>' +
+      '<div class="dpad" role="group" aria-label="Управление феей"><button class="dbtn" data-d="up" style="grid-column:2" aria-label="вверх">▲</button><button class="dbtn" data-d="left" style="grid-column:1;grid-row:2" aria-label="влево">◀</button><button class="dbtn" data-d="down" style="grid-column:2;grid-row:2" aria-label="вниз">▼</button><button class="dbtn" data-d="right" style="grid-column:3;grid-row:2" aria-label="вправо">▶</button></div>' +
+      '<p class="fb" id="mzFb" aria-live="polite"></p>';
+    var cv = document.getElementById('mzC'), ctx = cv.getContext('2d'), stage = document.getElementById('mzStage'), ov = document.getElementById('mzOv'), fb = document.getElementById('mzFb');
+    var order = nextOrder('maze', MAZE_Q), qn = 0, cur = null, off = {}, alive = true, running = false, raf = 0, last = 0, pAcc = 0, bAcc = 0, cs = 30, PSTEP = 170, BSTEP = 430;
+    var P = {}, B = [];
+    function resetPos() {
+      P = { x: 6, y: 4, px: 6, py: 4, dir: null, want: null };
+      B = [{ x: 1, y: 4, px: 1, py: 4 }, { x: 11, y: 4, px: 11, py: 4 }];
+      pAcc = 0; bAcc = -1200; /* мыши ждут чуть больше секунды после старта */
+    }
+    function renderLeg() {
+      document.getElementById('mzLeg').innerHTML = cur.opts.map(function (o, k) {
+        return '<span class="leg' + (off[k] ? ' off' : '') + '"><i style="background:' + ZCOL[k] + '">' + ZLET[k] + '</i>' + esc(o) + '</span>';
+      }).join('');
+    }
+    function setQ() { cur = makeQ(MAZE_Q[order[qn]]); off = {}; document.getElementById('mzQ').textContent = cur.text; renderLeg(); }
+    function size() { var w = stage.clientWidth || 320, dpr = window.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(w * 9 / 13 * dpr); cs = cv.width / 13; draw(0, 0); }
+    function bfsNext(b) {
+      var prev = {}, q = [[b.x, b.y]], key = function (x, y) { return x + ',' + y; }, found = false;
+      prev[key(b.x, b.y)] = null;
+      while (q.length) {
+        var c = q.shift();
+        if (c[0] === P.x && c[1] === P.y) { found = true; break; }
+        for (var d in DIRS) { var nx = c[0] + DIRS[d][0], ny = c[1] + DIRS[d][1]; if (!mzWall(nx, ny) && !(key(nx, ny) in prev)) { prev[key(nx, ny)] = c; q.push([nx, ny]); } }
+      }
+      if (!found) return null;
+      var cc = [P.x, P.y];
+      while (prev[key(cc[0], cc[1])] && !(prev[key(cc[0], cc[1])][0] === b.x && prev[key(cc[0], cc[1])][1] === b.y)) cc = prev[key(cc[0], cc[1])];
+      return cc;
+    }
+    function stepBat(b) {
+      var nxt = Math.random() < 0.7 ? bfsNext(b) : null;
+      if (!nxt) {
+        var opts = [];
+        for (var d in DIRS) { var nx = b.x + DIRS[d][0], ny = b.y + DIRS[d][1]; if (!mzWall(nx, ny)) opts.push([nx, ny]); }
+        nxt = opts[Math.floor(Math.random() * opts.length)];
+      }
+      b.px = b.x; b.py = b.y; b.x = nxt[0]; b.y = nxt[1];
+    }
+    function checkZone() {
+      var k = ZKEYS.indexOf(MAZE[P.y].charAt(P.x));
+      if (k < 0) return;
+      if (k === cur.right) {
+        solve('maze-' + order[qn]);
+        fb.className = 'fb ok'; fb.textContent = 'Верно! ' + cur.e;
+        qn++;
+        if (qn >= order.length) { finish(); return; }
+        setQ(); resetPos(); return;
+      }
+      if (off[k]) { fb.className = 'fb no'; fb.textContent = 'Эта комната уже закрыта — ищи другую.'; P.x = P.px; P.y = P.py; P.dir = null; return; }
+      off[k] = 1; renderLeg();
+      fb.className = 'fb no'; fb.textContent = 'Не та комната! Фея вернулась в центр. Подумай ещё.';
+      resetPos(); miss();
+    }
+    function stepPlayer() {
+      if (P.want && !mzWall(P.x + DIRS[P.want][0], P.y + DIRS[P.want][1])) P.dir = P.want;
+      P.px = P.x; P.py = P.y;
+      if (P.dir && !mzWall(P.x + DIRS[P.dir][0], P.y + DIRS[P.dir][1])) { P.x += DIRS[P.dir][0]; P.y += DIRS[P.dir][1]; checkZone(); }
+    }
+    function emoji(ch, x, y, size) { ctx.font = Math.round(size) + 'px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, x, y); }
+    function draw(pf, bf) {
+      ctx.fillStyle = '#1b1233'; ctx.fillRect(0, 0, cv.width, cv.height);
+      for (var y = 0; y < MAZE.length; y++) for (var x = 0; x < 13; x++) {
+        if (MAZE[y].charAt(x) === '#') { ctx.fillStyle = '#4b3484'; ctx.fillRect(x * cs + 1, y * cs + 1, cs - 2, cs - 2); }
+      }
+      ZPOS.forEach(function (zp, k) {
+        ctx.fillStyle = off[k] ? '#4f4866' : ZCOL[k];
+        ctx.fillRect(zp[0] * cs + 3, zp[1] * cs + 3, cs - 6, cs - 6);
+        ctx.fillStyle = '#2a1748'; ctx.font = '800 ' + Math.round(cs * 0.5) + 'px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(off[k] ? '✗' : ZLET[k], zp[0] * cs + cs / 2, zp[1] * cs + cs / 2 + 1);
+      });
+      var px = P.px + (P.x - P.px) * pf, py = P.py + (P.y - P.py) * pf;
+      emoji('🧚', px * cs + cs / 2, py * cs + cs / 2, cs * 0.8);
+      B.forEach(function (b) { emoji('🦇', (b.px + (b.x - b.px) * bf) * cs + cs / 2, (b.py + (b.y - b.py) * bf) * cs + cs / 2, cs * 0.72); });
+    }
+    function finish() {
+      running = false;
+      var n = 0; MAZE_Q.forEach(function (_, i) { if (S.solved['maze-' + i]) n++; });
+      ov.innerHTML = '<p>Все вопросы пройдены! Решено верно: ' + n + ' из ' + MAZE_Q.length + '.</p><button class="btn" id="mzAgain">Играть ещё</button>';
+      ov.hidden = false;
+      document.getElementById('mzAgain').onclick = function () { order = nextOrder('maze', MAZE_Q); qn = 0; setQ(); resetPos(); start(); };
+    }
+    function loop(t) {
+      if (!alive || !running) return;
+      var dt = Math.min(100, last ? t - last : 16); last = t;
+      if (!document.hidden) {
+        pAcc += dt; bAcc += dt;
+        while (pAcc >= PSTEP) { pAcc -= PSTEP; stepPlayer(); if (!alive || !running) return; }
+        while (bAcc >= BSTEP) { bAcc -= BSTEP; B.forEach(stepBat); }
+        var pf = Math.min(1, pAcc / PSTEP), bf = Math.min(1, bAcc / BSTEP);
+        var ppx = P.px + (P.x - P.px) * pf, ppy = P.py + (P.y - P.py) * pf;
+        var hit = B.some(function (b) { var bx = b.px + (b.x - b.px) * bf, by = b.py + (b.y - b.py) * bf; return Math.abs(bx - ppx) + Math.abs(by - ppy) < 0.7; });
+        if (hit) {
+          fb.className = 'fb no'; fb.textContent = 'Летучая мышь догнала фею! Начинаем из центра.';
+          resetPos(); miss();
+          if (!alive) return;
+        }
+        draw(pf, bf);
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() { ov.hidden = true; running = true; last = 0; raf = requestAnimationFrame(loop); cv.focus && cv.focus(); }
+    function onKey(e) { var d = KEYDIR[e.key]; if (!d || !running || isField(e.target)) return; e.preventDefault(); P.want = d; }
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', size);
+    panel.querySelectorAll('.dbtn').forEach(function (b) { b.addEventListener('pointerdown', function (e) { e.preventDefault(); P.want = b.dataset.d; }); });
+    var sw = null;
+    cv.addEventListener('pointerdown', function (e) { sw = { x: e.clientX, y: e.clientY }; });
+    cv.addEventListener('pointerup', function (e) {
+      if (!sw) return; var dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+      P.want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    });
+    document.getElementById('mzStart').onclick = start;
+    arcadeStop = function () { alive = false; running = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', size); };
+    setQ(); resetPos(); size();
+  };
+
+  /* ---------- Полёт совёнка ---------- */
+  R.plane = function () {
+    panel.innerHTML = head('Полёт совёнка', 'Совёнок летит на чаепитие. Направляй его к облаку с верным ответом и облетай неверные. Управляй стрелками вверх и вниз, кнопками под полем или веди пальцем по полю.') +
+      '<div class="arc-q" id="plQ"></div>' +
+      '<div class="arc-stage" id="plStage"><canvas class="arc-canvas" id="plC" role="img" aria-label="Ночное небо: совёнок и облака с ответами"></canvas>' +
+      '<div class="arc-overlay" id="plOv"><p>Облака с ответами прилетают справа. Лети к облаку с верным ответом!</p><button class="btn" id="plStart">Старт</button></div></div>' +
+      '<div class="row-btns"><button class="dbtn" data-v="-1">▲ Вверх</button><button class="dbtn" data-v="1">▼ Вниз</button></div>' +
+      '<p class="fb" id="plFb" aria-live="polite"></p>';
+    var cv = document.getElementById('plC'), ctx = cv.getContext('2d'), stage = document.getElementById('plStage'), ov = document.getElementById('plOv'), fb = document.getElementById('plFb');
+    var LY = [0.17, 0.39, 0.61, 0.83], OX = 0.11, CW = 0.21, RATIO = 0.6;
+    var order = nextOrder('plane', PLANE_Q), qn = 0, cur = null, clouds = [], alive = true, running = false, raf = 0, last = 0;
+    var owl = { y: 0.5, ty: null }, held = 0, speed = 0.11;
+    var stars = []; for (var i = 0; i < 45; i++) stars.push([Math.random(), Math.random(), Math.random() * 1.6 + 0.4]);
+    function setQ() { cur = makeQ(PLANE_Q[order[qn]]); document.getElementById('plQ').textContent = cur.text; wave(1.15); }
+    function wave(x0) { var lanes = shuffled([0, 1, 2, 3]); clouds = cur.opts.map(function (o, k) { return { k: k, lane: lanes[k], x: x0, text: o, dead: false }; }); }
+    function size() { var w = stage.clientWidth || 320, dpr = window.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(w * RATIO * dpr); draw(); }
+    function draw() {
+      var W = cv.width, H = cv.height;
+      ctx.fillStyle = '#1b1233'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffffff';
+      stars.forEach(function (st) { ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(st[0] * W, st[1] * H, st[2] * (W / 600), 0, 6.283); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#f0c357'; ctx.beginPath(); ctx.arc(W * 0.88, H * 0.14, H * 0.07, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#1b1233'; ctx.beginPath(); ctx.arc(W * 0.88 + H * 0.03, H * 0.12, H * 0.065, 0, 6.283); ctx.fill();
+      clouds.forEach(function (c) {
+        if (c.dead) return;
+        var cx = c.x * W, cy = LY[c.lane] * H, w = CW * W, h = H * 0.15;
+        ctx.fillStyle = '#f3eaff';
+        ctx.beginPath(); ctx.arc(cx - w * 0.28, cy + h * 0.08, h * 0.42, 0, 6.283); ctx.arc(cx, cy - h * 0.12, h * 0.52, 0, 6.283); ctx.arc(cx + w * 0.28, cy + h * 0.08, h * 0.42, 0, 6.283); ctx.fill();
+        ctx.fillRect(cx - w * 0.3, cy, w * 0.6, h * 0.48);
+        ctx.fillStyle = '#2a1748'; ctx.font = '800 ' + Math.round(H * 0.062) + 'px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(c.text, cx, cy + h * 0.1);
+      });
+      ctx.font = Math.round(H * 0.12) + 'px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🦉', OX * W, owl.y * H);
+    }
+    function finish() {
+      running = false;
+      var n = 0; PLANE_Q.forEach(function (_, i) { if (S.solved['plane-' + i]) n++; });
+      ov.innerHTML = '<p>Совёнок долетел до чаепития! Решено верно: ' + n + ' из ' + PLANE_Q.length + '.</p><button class="btn" id="plAgain">Лететь ещё</button>';
+      ov.hidden = false;
+      document.getElementById('plAgain').onclick = function () { order = nextOrder('plane', PLANE_Q); qn = 0; speed = 0.11; setQ(); start(); };
+    }
+    function loop(t) {
+      if (!alive || !running) return;
+      var dt = Math.min(0.1, last ? (t - last) / 1000 : 0.016); last = t;
+      if (!document.hidden) {
+        if (held) { owl.y += held * 0.75 * dt; owl.ty = null; }
+        else if (owl.ty !== null) { var d = owl.ty - owl.y; owl.y += Math.max(-0.9 * dt, Math.min(0.9 * dt, d)); }
+        owl.y = Math.max(0.08, Math.min(0.92, owl.y));
+        var live = 0;
+        for (var i = 0; i < clouds.length; i++) {
+          var c = clouds[i]; if (c.dead) continue;
+          c.x -= speed * dt; if (c.x > -0.15) live++;
+          if (Math.abs(c.x - OX) < CW * 0.45 && Math.abs(LY[c.lane] - owl.y) < 0.1) {
+            if (c.k === cur.right) {
+              solve('plane-' + order[qn]);
+              fb.className = 'fb ok'; fb.textContent = 'Верно! ' + cur.e;
+              qn++; speed = Math.min(0.17, speed + 0.008);
+              if (qn >= order.length) { draw(); finish(); return; }
+              setQ(); live = 1; break;
+            }
+            c.dead = true; fb.className = 'fb no'; fb.textContent = 'Ой, это облако с неверным ответом!';
+            miss(); if (!alive) return;
+          }
+        }
+        if (!live) { fb.className = 'fb no'; fb.textContent = 'Облака улетели — лови ещё раз!'; wave(1.15); }
+        draw();
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() { ov.hidden = true; running = true; last = 0; raf = requestAnimationFrame(loop); }
+    function onKey(e) {
+      if (!running || isField(e.target)) return;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'ц') { e.preventDefault(); held = -1; }
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'ы') { e.preventDefault(); held = 1; }
+    }
+    function onKeyUp(e) { if (['ArrowUp', 'ArrowDown', 'w', 's', 'ц', 'ы'].indexOf(e.key) >= 0) held = 0; }
+    document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKeyUp);
+    window.addEventListener('resize', size);
+    function toY(e) { var r = cv.getBoundingClientRect(); return (e.clientY - r.top) / r.height; }
+    var dragging = false;
+    cv.addEventListener('pointerdown', function (e) { dragging = true; owl.ty = toY(e); try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+    cv.addEventListener('pointermove', function (e) { if (dragging || e.pointerType === 'mouse') owl.ty = toY(e); });
+    cv.addEventListener('pointerup', function () { dragging = false; });
+    panel.querySelectorAll('[data-v]').forEach(function (b) {
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); held = +b.dataset.v; });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { held = 0; }); });
+    });
+    document.getElementById('plStart').onclick = start;
+    arcadeStop = function () { alive = false; running = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKeyUp); window.removeEventListener('resize', size); };
+    setQ(); size();
+  };
+
+  /* ---------- Викторина со ставками ---------- */
+  var bet = null;
+  function newBet() { bet = { order: nextOrder('bet', BET_Q), qn: 0, score: 0, stake: null, ans: null, q: null }; bet.q = makeQ(BET_Q[bet.order[0]]); }
+  R.bet = function () {
+    if (!bet) newBet();
+    var best = typeof S.ui.betBest === 'number' ? S.ui.betBest : null, total = bet.order.length;
+    if (bet.qn >= total) {
+      if (best === null || bet.score > best) { S.ui.betBest = bet.score; save(); }
+      var rec = best === null || bet.score > best;
+      panel.innerHTML = head('Викторина со ставками', 'Игра окончена.') +
+        '<div class="over"><h2>Итог: ' + bet.score + ' ' + (Math.abs(bet.score) % 10 === 1 && Math.abs(bet.score) % 100 !== 11 ? 'звезда' : 'звёзд') + '</h2>' +
+        '<p>' + (rec ? 'Это новый рекорд!' : 'Рекорд: ' + best + '.') + ' Больше всего звёзд будет, если на каждый вопрос ставить 3 звезды и отвечать верно.</p>' +
+        '<button class="btn" id="betAgain">Сыграть ещё</button></div>';
+      document.getElementById('betAgain').onclick = function () { newBet(); R.bet(); };
+      return;
+    }
+    var q = bet.q, answered = bet.ans !== null;
+    var body;
+    if (bet.stake === null) {
+      body = '<p class="q-meta">Сколько звёзд ставишь?</p><div class="opts">' + [1, 2, 3].map(function (n) {
+        return '<button class="opt" data-stake="' + n + '">' + '★'.repeat(n) + ' ' + n + '</button>';
+      }).join('') + '</div>';
+    } else {
+      body = '<p class="q-meta">Ставка: ' + '★'.repeat(bet.stake) + '</p><div class="opts">' + q.opts.map(function (o, k) {
+        var cls = answered && (k === q.right ? ' right' : k === bet.ans ? ' wrong' : '');
+        return '<button class="opt' + (cls || '') + '" data-ba="' + k + '"' + (answered ? ' disabled' : '') + '>' + esc(o) + '</button>';
+      }).join('') + '</div>' +
+        '<p class="fb ' + (answered ? (bet.ans === q.right ? 'ok' : 'no') : '') + '" aria-live="polite">' +
+        (answered ? (bet.ans === q.right ? '+' + bet.stake + ' ★ Верно! ' : '−' + bet.stake + ' ★ Неверно. ') + esc(q.e) : '') + '</p>' +
+        (answered ? '<div class="row-btns"><button class="btn" id="betNext">' + (bet.qn + 1 >= total ? 'Итог' : 'Дальше') + '</button></div>' : '');
+    }
+    panel.innerHTML = head('Викторина со ставками', 'Прочитай вопрос и реши, сколько звёзд поставить: 1, 2 или 3. Ответишь верно — звёзды прибавятся, ошибёшься — убавятся. Ставь больше, когда уверена!') +
+      '<div class="bet-top"><span class="score">Звёзды: ' + bet.score + '</span><span class="sub">Вопрос ' + (bet.qn + 1) + ' из ' + total + (best !== null ? ' · рекорд: ' + best : '') + '</span></div>' +
+      '<div class="q-card"><p class="q-text">' + esc(q.text) + '</p>' + body + '</div>';
+    panel.querySelectorAll('[data-stake]').forEach(function (b) { b.onclick = function () { bet.stake = +b.dataset.stake; R.bet(); }; });
+    panel.querySelectorAll('[data-ba]').forEach(function (b) {
+      b.onclick = function () {
+        bet.ans = +b.dataset.ba;
+        if (bet.ans === q.right) { bet.score += bet.stake; solve('bet-' + bet.order[bet.qn]); R.bet(); }
+        else { bet.score -= bet.stake; R.bet(); miss(); }
+      };
+    });
+    var nx = document.getElementById('betNext');
+    if (nx) nx.onclick = function () { bet.qn++; bet.stake = null; bet.ans = null; if (bet.qn < total) bet.q = makeQ(BET_Q[bet.order[bet.qn]]); R.bet(); };
+  };
+
+  /* ---------- Ровно метр ---------- */
+  var dz = { mode: 'bot', tot: [0, 0], cur: 0, roll: null, msg: 'Бросай кубик!', over: false };
+  (function () {
+    var sd = S.ui.dice;
+    if (sd && Array.isArray(sd.tot) && sd.tot.length === 2) {
+      dz.mode = sd.mode === 'friend' ? 'friend' : 'bot';
+      dz.tot = [clampInt(sd.tot[0], 0, 100, 0), clampInt(sd.tot[1], 0, 100, 0)];
+      dz.cur = sd.cur === 1 ? 1 : 0; dz.over = !!sd.over;
+      dz.msg = sd.msg ? String(sd.msg) : dz.msg;
+      if (dz.mode === 'bot' && dz.cur === 1 && !dz.over) dz.cur = 0;
+    }
+  })();
+  function saveDice() { S.ui.dice = { mode: dz.mode, tot: dz.tot, cur: dz.cur, over: dz.over, msg: dz.msg }; save(false); }
+  var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function names() { return dz.mode === 'bot' ? ['Ты', 'Совёнок'] : ['Игрок 1', 'Игрок 2']; }
+  function botTurn() { return dz.mode === 'bot' && dz.cur === 1 && !dz.over; }
+  function die(n) {
+    var s = ''; for (var k = 0; k < 9; k++) s += '<i class="' + (n && PIPS[n].indexOf(k) >= 0 ? 'on' : '') + '"></i>';
+    return '<div class="die' + (n ? '' : ' blank') + '" role="img" aria-label="' + (n ? 'на кубике ' + n : 'кубик ещё не брошен') + '">' + s + '</div>';
+  }
+  function applyMove(unit) {
+    var nm = names(), r = dz.roll, add = unit === 'дм' ? r * 10 : r, nt = dz.tot[dz.cur] + add;
+    if (nt > 100) {
+      dz.msg = nm[dz.cur] + ': +' + r + ' ' + unit + ' — перебор, получилось бы ' + nt + ' см. Ход сгорает.';
+    } else {
+      dz.tot[dz.cur] = nt;
+      if (nt === 100) {
+        dz.over = true; dz.msg = nm[dz.cur] + ' — ровно 1 м! Победа!';
+        if (dz.mode === 'friend' || dz.cur === 0) solve('dice-0');
+      } else dz.msg = nm[dz.cur] + ': +' + r + ' ' + unit + ' → ' + fmt(nt) + '. До метра ' + (100 - nt) + ' см.';
+    }
+    dz.roll = null;
+    if (!dz.over) dz.cur = 1 - dz.cur;
+    saveDice();
+    if (S.tab === 'dice' && !S.att.over) R.dice();
+    if (botTurn()) runBot();
+  }
+  function runBot() {
+    setTimeout(function () {
+      if (!botTurn()) return;
+      dz.roll = 1 + Math.floor(Math.random() * 6);
+      if (S.tab === 'dice' && !S.att.over) R.dice();
+      setTimeout(function () {
+        if (!botTurn()) return;
+        var rem = 100 - dz.tot[1], r = dz.roll;
+        applyMove(r * 10 <= rem ? 'дм' : r <= rem ? 'см' : 'дм');
+      }, 1100);
+    }, 800);
+  }
+  function newDice(mode) { dz.mode = mode || dz.mode; dz.tot = [0, 0]; dz.cur = 0; dz.roll = null; dz.over = false; dz.msg = 'Бросай кубик!'; saveDice(); R.dice(); }
+  R.dice = function () {
+    var nm = names(), bt = botTurn();
+    panel.innerHTML = head('Ровно метр', 'Бросай кубик. Выпало число — реши, прибавить столько дециметров или столько сантиметров. Перебрал больше метра — ход сгорает. Побеждает тот, кто первым наберёт ровно 1 м.') +
+      '<div class="mode"><button class="dot-btn" data-mode="bot" aria-current="' + (dz.mode === 'bot') + '">Играть с совёнком</button><button class="dot-btn" data-mode="friend" aria-current="' + (dz.mode === 'friend') + '">Играть вдвоём</button></div>' +
+      '<div class="players">' + [0, 1].map(function (p) {
+        var t = dz.tot[p];
+        return '<div class="player' + (dz.cur === p && !dz.over ? ' turn' : '') + '"><h3>' + nm[p] + '<small>' + (dz.cur === p && !dz.over ? 'ходит' : '') + '</small></h3>' +
+          '<div class="mini-tape"><div class="mini-fill" style="width:' + t + '%"></div></div>' +
+          '<p><span class="len">' + fmt(t) + '</span> <span class="sub">· до метра ' + (100 - t) + ' см</span></p></div>';
+      }).join('') + '</div>' +
+      '<div class="dice-row">' + die(dz.roll) + '<div class="row-btns">' +
+      (dz.over
+        ? '<button class="btn" id="dzNew">Играть ещё</button>'
+        : dz.roll === null
+          ? '<button class="btn" id="dzRoll"' + (bt ? ' disabled' : '') + '>' + (bt ? 'Совёнок бросает…' : 'Бросить кубик') + '</button>'
+          : '<button class="btn" data-u="дм"' + (bt ? ' disabled' : '') + '>+' + dz.roll + ' дм</button><button class="btn" data-u="см"' + (bt ? ' disabled' : '') + '>+' + dz.roll + ' см</button>') +
+      '</div></div><p class="dice-msg" aria-live="polite">' + esc(dz.msg) + '</p>' +
+      (S.solved['dice-0'] ? '<p class="done-mark">✓ Ты уже выигрывала в этой игре</p>' : '');
+    var roll = document.getElementById('dzRoll');
+    if (roll) roll.onclick = function () { dz.roll = 1 + Math.floor(Math.random() * 6); dz.msg = nm[dz.cur] + ': выпало ' + dz.roll + '. Дециметры или сантиметры?'; R.dice(); };
+    panel.querySelectorAll('[data-u]').forEach(function (b) { b.onclick = function () { applyMove(b.dataset.u); }; });
+    var nw = document.getElementById('dzNew'); if (nw) nw.onclick = function () { newDice(); };
+    panel.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { newDice(b.dataset.mode); }; });
+  };
+
+  /* ---------- Сброс ---------- */
+  var foot = document.getElementById('foot');
+  function renderFoot(confirming) {
+    foot.innerHTML = confirming
+      ? '<span>Стереть весь прогресс и начать с нуля?</span><button class="btn" id="rsYes">Да, стереть</button><button class="btn ghost" id="rsNo">Отмена</button>'
+      : '<span>Прогресс сохраняется на этом устройстве: можно закрыть страницу и вернуться позже.</span><button class="btn ghost" id="rs">Начать всё заново</button>';
+    var a = document.getElementById('rs'); if (a) a.onclick = function () { renderFoot(true); };
+    var y = document.getElementById('rsYes');
+    if (y) y.onclick = function () {
+      S.solved = {}; S.ui = {}; S.att = freshAtt(); S.base = EMB && +EMB.savedAt ? +EMB.savedAt : S.base;
+      picks = WORDS.map(function () { return []; }); mod = { i: 0, m: 0, d: 0, c: 0, msg: '', toast: '' }; tries = {};
+      pv = { lv: 0, sel: PENS.map(function (L) { return new Set(L.pre || []); }), msg: '', ok: false };
+      dz = { mode: 'bot', tot: [0, 0], cur: 0, roll: null, msg: 'Бросай кубик!', over: false };
+      tv = { lv: 0, sel: TEA.map(function () { return []; }), msg: '', ok: false }; bq = null; banswer = null; bet = null;
+      save(true); renderAll(); renderFoot(false);
+    };
+    var n = document.getElementById('rsNo'); if (n) n.onclick = function () { renderFoot(false); };
+  }
+
+  /* ---------- Пульт учителя: настройки и прогресс записываются в саму страницу ---------- */
+  function jsonBlock(v) { return JSON.stringify(v).replace(/</g, '\\u003c'); }
+  function buildDoc(nc, prog) {
+    var rs = document.head && document.head.querySelector('style');
+    var reset = rs && rs.textContent ? rs.textContent : RESET_FALLBACK;
+    var css = document.getElementById('mq-style').textContent;
+    var js = document.getElementById('mq-main').textContent;
+    var END = '</scr' + 'ipt>';
+    return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + reset + '</style></head><body>' +
+      HEAD_BITS + '\n<style id="mq-style">' + css + '</style>\n<div class="wrap" id="app"></div>\n<script type="application/json" id="mq-cfg">' + jsonBlock(nc) + END +
+      '\n<script type="application/json" id="mq-progress">' + jsonBlock(prog) + END +
+      '\n<script id="mq-main">' + js + END + '\n</body></html>';
+  }
+  function countSolved(obj) { var n = 0; if (obj) for (var k in obj) if (obj[k] && ALLKEYS.indexOf(k) >= 0) n++; return n; }
+  function when(ts) { try { return new Date(ts).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  var teacherOn = false;
+  function refreshTeacher() {
+    if (!teacherOn) return;
+    var el = document.getElementById('tProg'); if (!el) return;
+    el.textContent = 'Решено на этом устройстве: ' + countSolved(S.solved) + ' из ' + TOTAL + '. ' +
+      (EMB && EMB.savedAt ? 'В ссылке сохранено: ' + countSolved(EMB.solved) + ' (' + when(+EMB.savedAt) + ').' : 'В ссылку прогресс ещё не сохраняли.');
+  }
+  function downloadFile(html, name) {
+    var blob = new Blob([html], { type: 'text/html' }), url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+  var teacherNow = null;
+  function applyCfg(nc) {
+    var oldLives = CFG.lives, wasOver = S.att.over;
+    var timerChanged = nc.timer !== CFG.timer || nc.scope !== CFG.scope || nc.minutes !== CFG.minutes || nc.secs !== CFG.secs;
+    CFG = nc; SIG = sigOf(CFG);
+    if (CFG.lives !== oldLives) {
+      if (CFG.lives === 0) S.att.lives = 0;
+      else if (oldLives === 0) S.att.lives = CFG.lives;
+      else S.att.lives = Math.max(1, Math.min(CFG.lives, S.att.lives + CFG.lives - oldLives));
+      if (S.att.over === 'lives' && (CFG.lives === 0 || S.att.lives > 0)) S.att.over = null;
+    }
+    if (timerChanged) { S.att.ms = 0; S.att.taskMs = 0; if (S.att.over === 'time') S.att.over = null; }
+    S.att.sig = SIG;
+    S.cfgLocal = { cfg: CFG, base: PAGE_CFG };
+    save(); renderHud();
+    if (wasOver !== S.att.over) renderPanel();
+  }
+  function bumpLives(d) {
+    var wasOver = S.att.over;
+    if (CFG.lives === 0) { if (d > 0) { var c0 = normCfg(CFG); c0.lives = 1; applyCfg(c0); } return; }
+    var nl = S.att.lives + d;
+    if (nl < 0) return;
+    if (nl > CFG.lives) { var c1 = normCfg(CFG); c1.lives = Math.min(20, nl); applyCfg(c1); return; }
+    S.att.lives = nl;
+    if (nl === 0) S.att.over = 'lives'; else if (S.att.over === 'lives') S.att.over = null;
+    save(); renderHud();
+    if (wasOver !== S.att.over) renderPanel();
+  }
+  function setupTeacher(art) {
+    teacherOn = true;
+    var box = document.getElementById('teacher'), body = document.getElementById('teacherBody');
+    box.hidden = false;
+    var SECS = [[15, '15 секунд'], [30, '30 секунд'], [45, '45 секунд'], [60, '1 минута'], [90, '1,5 минуты'], [120, '2 минуты'], [180, '3 минуты'], [300, '5 минут']];
+    function radio(name, val, label) { return '<label class="radio"><input type="radio" name="' + name + '" value="' + val + '">' + label + '</label>'; }
+    body.innerHTML =
+      '<p class="t-note">Этот пульт видите только вы. Изменения сразу действуют на этом устройстве. Чтобы они были и у ребёнка дома, нажмите внизу «Сохранить игру в ссылку».</p>' +
+      '<div class="t-grid">' +
+      '<div class="t-row"><span class="t-label">Жизни сейчас</span><button class="btn sm ghost" id="tMinus">− 1 жизнь</button><span class="t-now" id="tNow"></span><button class="btn sm ghost" id="tPlus">+ 1 жизнь</button></div>' +
+      '<div class="t-row"><label class="t-label" for="tLives">Жизней на попытку</label><select class="t-sel" id="tLives"></select><span class="t-note">Каждая ошибка забирает одну жизнь. Когда жизни кончаются, попытка заканчивается.</span></div>' +
+      '<div class="t-row" role="radiogroup" aria-label="Таймер"><span class="t-label">Таймер</span>' + radio('tTimer', 'off', 'выключен') + radio('tTimer', 'up', 'прямой счёт') + radio('tTimer', 'down', 'обратный счёт') + '</div>' +
+      '<div class="t-row" id="tScopeRow" role="radiogroup" aria-label="Что считать"><span class="t-label">Считать время</span>' + radio('tScope', 'task', 'на каждое задание') + radio('tScope', 'attempt', 'на всю попытку') + '</div>' +
+      '<div class="t-row" id="tSecRow"><label class="t-label" for="tSecs">Время на задание</label><select class="t-sel" id="tSecs"></select><span class="t-note">Не успел — минус жизнь, и время на задание начинается заново.</span></div>' +
+      '<div class="t-row" id="tMinRow"><label class="t-label" for="tMin">Время на попытку</label><input class="t-sel n" type="number" id="tMin" min="1" max="60"> мин</div>' +
+      '<div class="t-row"><span class="t-label">Прогресс</span><span id="tProg"></span></div>' +
+      '<div class="row-btns"><button class="btn ghost" id="tReset">Новая попытка</button><button class="btn" id="tSave">Сохранить игру в ссылку</button></div>' +
+      '<p class="fb" id="tMsg" aria-live="polite"></p></div>';
+    teacherNow = function () {
+      var el = document.getElementById('tNow'); if (!el) return;
+      el.textContent = CFG.lives ? '♥ ' + S.att.lives + ' из ' + CFG.lives : 'без ограничения';
+      document.getElementById('tMinus').disabled = !CFG.lives || S.att.lives <= 0;
+    };
+    function paintForm() {
+      var lo = [0, 1, 2, 3, 4, 5, 7, 10]; if (lo.indexOf(CFG.lives) < 0) lo.push(CFG.lives); lo.sort(function (a, b) { return a - b; });
+      document.getElementById('tLives').innerHTML = lo.map(function (n) { return '<option value="' + n + '"' + (n === CFG.lives ? ' selected' : '') + '>' + (n ? n : 'без жизней') + '</option>'; }).join('');
+      var so = SECS.slice(); if (!so.some(function (x) { return x[0] === CFG.secs; })) so.push([CFG.secs, CFG.secs + ' секунд']); so.sort(function (a, b) { return a[0] - b[0]; });
+      document.getElementById('tSecs').innerHTML = so.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === CFG.secs ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+      body.querySelectorAll('input[name="tTimer"]').forEach(function (r) { r.checked = r.value === CFG.timer; });
+      body.querySelectorAll('input[name="tScope"]').forEach(function (r) { r.checked = r.value === CFG.scope; });
+      document.getElementById('tMin').value = CFG.minutes;
+      document.getElementById('tScopeRow').hidden = CFG.timer === 'off';
+      document.getElementById('tSecRow').hidden = !(CFG.timer === 'down' && CFG.scope === 'task');
+      document.getElementById('tMinRow').hidden = !(CFG.timer === 'down' && CFG.scope === 'attempt');
+      teacherNow(); refreshTeacher();
+    }
+    function readForm() {
+      var t = body.querySelector('input[name="tTimer"]:checked'), sc = body.querySelector('input[name="tScope"]:checked');
+      return normCfg({ lives: document.getElementById('tLives').value, timer: t ? t.value : 'off', scope: sc ? sc.value : 'attempt', secs: document.getElementById('tSecs').value, minutes: document.getElementById('tMin').value });
+    }
+    paintForm();
+    box.addEventListener('toggle', refreshTeacher);
+    body.addEventListener('change', function (e) {
+      if (!e.target.closest('#tLives, input[name="tTimer"], input[name="tScope"], #tSecs, #tMin')) return;
+      applyCfg(readForm()); paintForm();
+      var msg = document.getElementById('tMsg'); msg.className = 'fb ok'; msg.textContent = 'Применено на этом устройстве.';
+    });
+    document.getElementById('tMinus').onclick = function () { bumpLives(-1); paintForm(); };
+    document.getElementById('tPlus').onclick = function () { bumpLives(1); paintForm(); };
+    document.getElementById('tReset').onclick = function () {
+      S.att = freshAtt(); save(); renderHud(); renderPanel(); paintForm();
+      var msg = document.getElementById('tMsg'); msg.className = 'fb ok'; msg.textContent = 'Новая попытка: жизни полные, время с нуля. Решённые задания сохранены.';
+    };
+    document.getElementById('tSave').onclick = function () {
+      var btn = this, msg = document.getElementById('tMsg');
+      var prog = { solved: S.solved, ui: S.ui, att: S.att, tab: S.tab, savedAt: Date.now() };
+      btn.disabled = true; msg.className = 'fb'; msg.textContent = 'Сохраняю…';
+      art.publish(buildDoc(CFG, prog)).then(function () {
+        msg.className = 'fb ok'; msg.textContent = 'Сохранено! Страница сейчас обновится. Теперь можно отправить ссылку родителям.';
+      }, function (e) {
+        var code = e && e.code;
+        btn.disabled = false; msg.className = 'fb no';
+        if (code === 'conflict') msg.textContent = 'Страницу только что обновили. Она перезагрузится — потом нажмите «Сохранить» ещё раз.';
+        else if (code === 'not_writer' || code === 'not_granted' || code === 'not_declared' || code === 'capability_disabled' || code === 'consent_required') { msg.textContent = 'Сохранять может только владелец или редактор страницы.'; btn.disabled = true; }
+        else if (code === 'rate_limited') msg.textContent = 'Слишком часто. Подождите минуту и сохраните ещё раз.';
+        else msg.textContent = 'Не получилось сохранить. Попробуйте ещё раз.';
+      });
+    };
+  }
+  function boot(n) {
+    var cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') { if (n < 3) setTimeout(function () { boot(n + 1); }, 1500); else setupTeacher(null); return; }
+    Promise.all([cl.use('user'), cl.use('artifact')]).then(function (res) {
+      var user = res[0], art = res[1];
+      if (user && art) user.canEdit().then(function (ok) { if (ok) setupTeacher(art); }, function () {});
+    }).catch(function () {});
+  }
+
+  function renderAll() { renderHud(); renderTabs(); renderPanel(); updateTape(); refreshTeacher(); }
+  if (EMB && EMB.name) {
+    var subEl = document.querySelector('#app .sub');
+    if (subEl) { var who = document.createElement('p'); who.className = 'sub'; who.textContent = 'Играет: ' + String(EMB.name).slice(0, 30); subEl.after(who); }
+  }
+  var sndBtn = document.getElementById('sndBtn');
+  function paintSnd() { var on = !(S.ui && S.ui.sound === false); sndBtn.textContent = on ? '🔔 Звук включён' : '🔕 Звук выключен'; sndBtn.setAttribute('aria-pressed', String(on)); }
+  sndBtn.onclick = function () { S.ui.sound = S.ui.sound === false; save(); paintSnd(); if (S.ui.sound) sfx('ok'); };
+  paintSnd();
+  renderAll(); renderFoot(false);
+  if (dz.mode === 'bot' && botTurn()) runBot();
+  boot(0);
+})();
+</script>
+</body></html>
